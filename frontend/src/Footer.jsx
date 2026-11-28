@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { REGENCIES } from './copy.js'
+import { HoverPreview, Magnetic, SpotlightSurface } from './InteractiveMotion.jsx'
 import { CountUp, EASE, VIEWPORT } from './motion.js'
+import { ART_PATHS } from './Scenes.jsx'
 
 function formatWibTime(locale) {
   try {
@@ -28,14 +30,44 @@ export default function Footer({
   onAsk,
   onToggleLang,
 }) {
+  const footRef = useRef(null)
+  const reduced = useReducedMotion()
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
   const [wibTime, setWibTime] = useState(() => formatWibTime(locale))
+  const [hoveredRegency, setHoveredRegency] = useState(null)
+
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const sx = useSpring(px, { stiffness: 360, damping: 30 })
+  const sy = useSpring(py, { stiffness: 360, damping: 30 })
+
+  const { scrollYProgress } = useScroll({
+    target: footRef,
+    offset: ['start end', 'end end'],
+  })
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [18, 0])
+  const wordmarkScale = useTransform(scrollYProgress, [0, 1], [0.96, 1])
 
   useEffect(() => {
     setWibTime(formatWibTime(locale))
     const timer = setInterval(() => setWibTime(formatWibTime(locale)), 30000)
     return () => clearInterval(timer)
   }, [locale])
+
+  const movePreview = (e, snap = false) => {
+    if (reduced || e.pointerType !== 'mouse') return
+    const nextX = Math.min(window.innerWidth - 216, e.clientX + 22)
+    const nextY = Math.max(76, e.clientY - 140)
+    if (snap) {
+      px.jump(nextX)
+      py.jump(nextY)
+      sx.jump(nextX)
+      sy.jump(nextY)
+    } else {
+      px.set(nextX)
+      py.set(nextY)
+    }
+  }
 
   const statItems = [
     { value: total || 2559, label: t.stats.places },
@@ -56,7 +88,13 @@ export default function Footer({
   const popularCategories = t.popular.categories.slice(0, 4)
 
   return (
-    <footer className="foot">
+    <SpotlightSurface
+      as="footer"
+      ref={footRef}
+      className="foot"
+      color="rgba(11, 88, 114, 0.20)"
+      size={600}
+    >
       <div className="foot-shell">
         <div className="foot-top">
           <motion.div
@@ -69,12 +107,14 @@ export default function Footer({
             <h2 className="foot-cta-title">{t.footer.ctaTitle}</h2>
             <p className="foot-cta-lead">{t.footer.ctaLead(total)}</p>
             <div className="foot-cta-actions">
-              <button type="button" className="foot-btn-primary" onClick={onOpenChatPage}>
-                <span>{t.footer.ctaMap}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </button>
+              <Magnetic strength={0.2}>
+                <button type="button" className="foot-btn-primary" onClick={onOpenChatPage}>
+                  <span>{t.footer.ctaMap}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </Magnetic>
               <button type="button" className="foot-btn-ghost" onClick={onStartChat}>
                 {t.footer.ctaQuick}
               </button>
@@ -137,12 +177,19 @@ export default function Footer({
 
           <div className="foot-col">
             <h3 className="foot-col-title">{t.footer.colRegencies}</h3>
-            <ul className="foot-list">
+            <ul className="foot-list" onPointerLeave={() => setHoveredRegency(null)}>
               {REGENCIES.map((regency) => (
                 <li key={regency}>
                   <button
                     type="button"
                     className="foot-nav-btn foot-reg-btn"
+                    onPointerEnter={(e) => {
+                      if (reduced || e.pointerType !== 'mouse') return
+                      movePreview(e, !hoveredRegency)
+                      setHoveredRegency(regency)
+                    }}
+                    onPointerMove={movePreview}
+                    onPointerLeave={() => setHoveredRegency(null)}
                     onClick={() => onAsk(t.regions.items[regency].question)}
                   >
                     <span>{regency}</span>
@@ -192,6 +239,7 @@ export default function Footer({
         <div className="foot-wordmark-wrap" aria-hidden="true">
           <motion.div
             className="foot-wordmark"
+            style={reduced ? undefined : { y: wordmarkY, scale: wordmarkScale }}
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT}
@@ -229,6 +277,14 @@ export default function Footer({
           </div>
         </div>
       </div>
-    </footer>
+
+      <HoverPreview
+        image={hoveredRegency ? ART_PATHS[hoveredRegency] : null}
+        label={hoveredRegency || ''}
+        x={sx}
+        y={sy}
+        visible={Boolean(hoveredRegency)}
+      />
+    </SpotlightSurface>
   )
 }

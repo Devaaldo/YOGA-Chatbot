@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { SpotlightSurface } from './InteractiveMotion.jsx'
 import { EASE, SPRING, VIEWPORT } from './motion.js'
 import { RegionScene } from './Scenes.jsx'
 
@@ -9,6 +10,7 @@ export default function Regions({ t, counts, lang, onAsk }) {
   // Start with index 1 active so the middle card opens elevated, mirroring ZUBOX's 01 / [02] / 03 layout.
   const [activeIdx, setActiveIdx] = useState(1)
   const [dir, setDir] = useState(1)
+  const reduced = useReducedMotion()
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
 
   const selectIdx = (idx) => {
@@ -29,7 +31,14 @@ export default function Regions({ t, counts, lang, onAsk }) {
   const visible = ORDER.slice(windowStart, windowStart + 3)
 
   return (
-    <section id="kabupaten" className="regions-sec" aria-labelledby="regions-title">
+    <SpotlightSurface
+      as="section"
+      id="kabupaten"
+      className="regions-sec"
+      aria-labelledby="regions-title"
+      color="rgba(11, 88, 114, 0.24)"
+      size={560}
+    >
       <div className="regions-inner">
         <motion.div
           className="regions-head"
@@ -60,7 +69,14 @@ export default function Regions({ t, counts, lang, onAsk }) {
                     whileTap={{ scale: 0.94 }}
                     onClick={() => selectIdx(idx)}
                   >
-                    {String(idx + 1).padStart(2, '0')}
+                    {idx === activeIdx && (
+                      <motion.span
+                        layoutId="reg-dot-pill"
+                        className="reg-dot-bg"
+                        transition={SPRING}
+                      />
+                    )}
+                    <span className="reg-dot-label">{String(idx + 1).padStart(2, '0')}</span>
                   </motion.button>
                 ))}
               </div>
@@ -109,8 +125,16 @@ export default function Regions({ t, counts, lang, onAsk }) {
                     <AnimatePresence mode="wait" custom={dir}>
                       <motion.div
                         key={name}
-                        className="reg-card-motion"
+                        className="reg-card-motion drag-grab"
                         custom={dir}
+                        drag={reduced ? false : 'x'}
+                        dragDirectionLock
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.18}
+                        onDragEnd={(_, info) => {
+                          if (info.offset.x < -55) next()
+                          else if (info.offset.x > 55) prev()
+                        }}
                         initial={{ opacity: 0, x: dir * 22 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: dir * -18 }}
@@ -158,6 +182,6 @@ export default function Regions({ t, counts, lang, onAsk }) {
           })}
         </motion.ul>
       </div>
-    </section>
+    </SpotlightSurface>
   )
 }

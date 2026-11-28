@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
-import { EASE } from './motion.js'
+import { EASE, SPRING } from './motion.js'
+
+const NAV_IDS = ['hero', 'populer', 'about', 'kabupaten', 'sorotan']
 
 export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) {
   const [tone, setTone] = useState('top') // 'top' | 'dark' | 'light'
+  const [activeId, setActiveId] = useState('hero')
   const [menuOpen, setMenuOpen] = useState(false)
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 })
@@ -27,6 +30,18 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
       } else {
         setTone('top')
       }
+
+      let current = ''
+      for (let i = NAV_IDS.length - 1; i >= 0; i -= 1) {
+        const el = document.getElementById(NAV_IDS[i])
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        if (r.top <= 160 && r.bottom > 80) {
+          current = NAV_IDS[i]
+          break
+        }
+      }
+      setActiveId(current)
     }
     updateTone()
     window.addEventListener('scroll', updateTone, { passive: true })
@@ -36,6 +51,14 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
       window.removeEventListener('resize', updateTone)
     }
   }, [])
+
+  const navItems = [
+    { id: 'hero', label: t.nav.discover },
+    { id: 'populer', label: t.nav.popular },
+    { id: 'about', label: t.nav.about },
+    { id: 'kabupaten', label: t.nav.regencies },
+    { id: 'sorotan', label: t.nav.highlights },
+  ]
 
   const jump = (id) => {
     setMenuOpen(false)
@@ -58,11 +81,29 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
             YOGA
           </a>
           <nav className="topnav-links" aria-label={t.nav.discover}>
-            <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
-            <a href="#populer" onClick={(e) => { e.preventDefault(); jump('populer') }}>{t.nav.popular}</a>
-            <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
-            <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
-            <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
+            {navItems.map((item) => {
+              const current = activeId === item.id
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={current ? 'is-current' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    jump(item.id)
+                  }}
+                >
+                  <span>{item.label}</span>
+                  {current && (
+                    <motion.span
+                      layoutId="topnav-active"
+                      className="topnav-active-bar"
+                      transition={SPRING}
+                    />
+                  )}
+                </a>
+              )
+            })}
             <button type="button" className="topnav-link-btn" onClick={() => { setMenuOpen(false); onOpenChatPage() }}>
               {t.nav.chatPage}
             </button>

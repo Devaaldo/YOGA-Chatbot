@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { fmtDec, priceLabel } from './copy.js'
+import { Magnetic, TiltCard } from './InteractiveMotion.jsx'
 import { EASE, SPRING, VIEWPORT } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
@@ -70,15 +71,17 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
             <h2 id="pop-title">{t.popular.title}</h2>
             <p className="pop-lead">{t.popular.lead}</p>
           </div>
-          <motion.button
-            type="button"
-            className="link-cta dark"
-            whileHover={{ x: 2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onOpenChatPage}
-          >
-            {t.popular.viewAll} &rarr;
-          </motion.button>
+          <Magnetic strength={0.2}>
+            <motion.button
+              type="button"
+              className="link-cta dark"
+              whileHover={{ x: 2 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={onOpenChatPage}
+            >
+              {t.popular.viewAll} &rarr;
+            </motion.button>
+          </Magnetic>
         </motion.div>
 
         {places.length === 0 ? (
@@ -86,10 +89,12 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
         ) : (
           <div className="pop-grid">
             {places.map((p, idx) => (
-              <motion.button
+              <TiltCard
+                as="button"
                 key={p.id}
                 type="button"
                 className="pop-card"
+                maxTilt={7}
                 initial={{ opacity: 0, y: 28, scale: 0.97 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={VIEWPORT}
@@ -120,7 +125,7 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
                   </span>
                   <span className="pop-price">{priceLabel(p, t)}</span>
                 </span>
-              </motion.button>
+              </TiltCard>
             ))}
           </div>
         )}
@@ -137,8 +142,9 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
               <motion.button
                 type="button"
                 className="cat-chip"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.96 }}
+                whileHover={{ y: -3, scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                transition={SPRING}
                 onClick={() => onAskCategory(cat.query)}
               >
                 <span className="cat-icon">

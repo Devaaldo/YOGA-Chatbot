@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { TiltCard } from './InteractiveMotion.jsx'
 import { EASE, VIEWPORT } from './motion.js'
 import { RegionScene } from './Scenes.jsx'
 
@@ -85,7 +86,20 @@ export default function HighlightsSection({ t, onAsk }) {
             </div>
           </div>
 
-          <article className="hl-card">
+          <TiltCard
+            as="article"
+            maxTilt={4.5}
+            glareColor="rgb(34 53 122 / 0.08)"
+            className="hl-card drag-grab"
+            drag={reduced ? false : 'x'}
+            dragDirectionLock
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -55) next()
+              else if (info.offset.x > 55) prev()
+            }}
+          >
             <AnimatePresence mode="wait" custom={dir}>
               <motion.div
                 key={`thumb-${idx}`}
@@ -128,7 +142,7 @@ export default function HighlightsSection({ t, onAsk }) {
                 </motion.button>
               </motion.div>
             </AnimatePresence>
-          </article>
+          </TiltCard>
         </motion.div>
       </div>
     </section>

@@ -46,7 +46,7 @@ Seven custom painterly digital landscape illustrations stored as optimized WebP 
 
 ## Motion
 
-Choreographed via `motion` (`src/motion.js` + `<MotionConfig reducedMotion="user">` in `App.jsx`) with zero endless loops:
-- **Scroll-linked:** `TopNav` reading progress hairline, plus continuous scroll parallax across `Hero`, `AboutSection`, and `HighlightsSection`.
-- **Section & card reveals:** Masked Hero display slide-up, staggered Popular cards + category chips, `SearchSection` staggered trip builder, and one-shot `CountUp` on the 4-column footer stats strip (`viewport={{ once: true, amount: 0.12 }}`).
-- **Interactive transitions:** Direction-aware `AnimatePresence` carousel slides in `Regions` (with spring vignette pop) and `HighlightsSection`, spring `ChatWidget` dock open/close, staggered `ResultList` rows, shared `layoutId` mobile tab underline in `ChatPage`, spring `PlaceSheet`, and CSS `pinPop` map markers.
+Choreographed via `motion` (`src/motion.js`, `src/InteractiveMotion.jsx`, and `<MotionConfig reducedMotion="user">` in `App.jsx`) with GPU-only transforms, pointer-type guards (mouse only), and zero endless loops:
+- **Scroll-linked:** `TopNav` reading progress hairline + glide scroll-spy `layoutId` active indicator, continuous scroll parallax across `Hero`, `AboutSection`, `HighlightsSection`, `SearchSection`, and `Footer` wordmark, plus a scroll-scrubbed `pathLength` SVG draw for the `Sumbu Filosofi` track in `AboutSection`.
+- **Interactive pointer & gesture physics:** `Magnetic` spring cursor pull on primary CTAs and the floating chat launcher, 3D cursor `TiltCard` + radial specular glare on Popular cards and Highlights card, `SpotlightSurface` cursor radial sheen across dark `Regions` and `Footer` bands, floating `HoverPreview` regency artwork trailing mouse hover in Footer, and horizontal drag/swipe (`drag="x"`) across `Regions` and `HighlightsSection`.
+- **Section & UI transitions:** Staggered Hero word mask entrance, directional `AnimatePresence` carousel slides + `layoutId` tab indicator in `Regions`, spring `ChatWidget` dock, staggered `ResultList` rows, shared `layoutId` mobile tab underline in `ChatPage`, spring `PlaceSheet`, one-shot footer `CountUp`, and CSS `pinPop` map markers.

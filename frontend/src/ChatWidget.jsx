@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import ChatFeed from './ChatFeed.jsx'
 import { priceLabel, rupiah } from './copy.js'
+import { Magnetic } from './InteractiveMotion.jsx'
 import { EASE, SPRING } from './motion.js'
 
 export default function ChatWidget({
@@ -39,26 +40,27 @@ export default function ChatWidget({
   return (
     <AnimatePresence mode="wait">
       {!open ? (
-        <motion.button
-          key="fab"
-          type="button"
-          className="chat-fab"
-          initial={{ opacity: 0, scale: 0.9, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 10 }}
-          transition={{ duration: 0.2, ease: EASE }}
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={onOpen}
-          aria-label={t.chat.launcher}
-        >
-          <span className={`fab-status is-${server}`} aria-hidden="true" />
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>{t.chat.launcher}</span>
-          {messages.length > 0 && <span className="fab-count">{messages.length}</span>}
-        </motion.button>
+        <Magnetic key="fab" className="chat-fab-slot" strength={0.2}>
+          <motion.button
+            type="button"
+            className="chat-fab"
+            initial={{ opacity: 0, scale: 0.9, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+            transition={{ duration: 0.2, ease: EASE }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={onOpen}
+            aria-label={t.chat.launcher}
+          >
+            <span className={`fab-status is-${server}`} aria-hidden="true" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>{t.chat.launcher}</span>
+            {messages.length > 0 && <span className="fab-count">{messages.length}</span>}
+          </motion.button>
+        </Magnetic>
       ) : (
         <motion.aside
           key="dock"

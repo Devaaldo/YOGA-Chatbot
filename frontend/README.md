@@ -54,6 +54,7 @@ src/PlaceSheet.jsx        editorial place details overlay with painterly artwork
 src/Scenes.jsx            WebP artwork paths and responsive image helpers
 src/copy.js               all user-facing copy (ID & EN) and shared trip query builder
 src/motion.js             shared easing/spring tokens and viewport-triggered CountUp
+src/InteractiveMotion.jsx Magnetic CTAs, 3D TiltCard, cursor spotlight surface & HoverPreview
 src/api.js                fetch wrapper with timeouts
 src/styles.css            tokens, section moods, responsive layout, Leaflet pins, chat dock
 public/art/               seven 16:9 WebP landscape illustrations (< 300 KB each)

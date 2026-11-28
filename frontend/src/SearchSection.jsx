@@ -1,23 +1,33 @@
-import { useState } from 'react'
-import { motion } from 'motion/react'
+import { useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { REGENCIES, buildTripQuery } from './copy.js'
+import { Magnetic } from './InteractiveMotion.jsx'
 import { EASE, VIEWPORT } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
 export default function SearchSection({ t, lang, onSearchSubmit }) {
+  const secRef = useRef(null)
+  const reduced = useReducedMotion()
   const [regency, setRegency] = useState('')
   const [category, setCategory] = useState('')
   const [budget, setBudget] = useState('')
   const [duration, setDuration] = useState('places')
   const [custom, setCustom] = useState('')
 
+  const { scrollYProgress } = useScroll({
+    target: secRef,
+    offset: ['start end', 'end start'],
+  })
+  const artY = useTransform(scrollYProgress, [0, 1], [-20, 20])
+
   const s = t.search
 
   return (
-    <section id="search" className="search-sec" aria-labelledby="search-title">
+    <section ref={secRef} id="search" className="search-sec" aria-labelledby="search-title">
       <motion.div
         className="search-art-wrap"
         aria-hidden="true"
+        style={reduced ? undefined : { y: artY }}
         initial={{ opacity: 0, x: 28 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={VIEWPORT}
@@ -130,18 +140,20 @@ export default function SearchSection({ t, lang, onSearchSubmit }) {
             />
           </motion.div>
 
-          <motion.button
-            type="submit"
-            className="search-submit"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT}
-            transition={{ duration: 0.45, delay: 0.3, ease: EASE }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            {s.submit} &rarr;
-          </motion.button>
+          <Magnetic className="search-submit-slot" strength={0.2}>
+            <motion.button
+              type="submit"
+              className="search-submit"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.3, ease: EASE }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              {s.submit} &rarr;
+            </motion.button>
+          </Magnetic>
         </form>
       </div>
     </section>
