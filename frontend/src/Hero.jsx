@@ -81,7 +81,7 @@ export default function Hero({ t, lang, total, onStartChat, onHeroSearch }) {
               whileTap={{ scale: 0.97 }}
               onClick={onStartChat}
             >
-              {t.hero.cta} &rarr;
+              {t.hero.cta}
             </motion.button>
           </Magnetic>
         </motion.div>

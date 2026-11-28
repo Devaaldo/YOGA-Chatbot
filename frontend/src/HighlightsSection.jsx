@@ -139,7 +139,7 @@ export default function HighlightsSection({ t, onAsk }) {
                   whileTap={{ scale: 0.97 }}
                   onClick={() => onAsk(item.question)}
                 >
-                  {t.highlights.cta} &rarr;
+                  {t.highlights.cta}
                 </motion.button>
               </motion.div>
             </AnimatePresence>

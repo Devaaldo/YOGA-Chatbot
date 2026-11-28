@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { REGENCIES } from './copy.js'
-import { HoverPreview, Magnetic, SpotlightSurface } from './InteractiveMotion.jsx'
+import { HoverPreview, Magnetic } from './InteractiveMotion.jsx'
 import { CountUp, EASE, VIEWPORT } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
@@ -89,13 +89,7 @@ export default function Footer({
   const popularCategories = t.popular.categories.slice(0, 4)
 
   return (
-    <SpotlightSurface
-      as="footer"
-      ref={footRef}
-      className="foot"
-      color="rgba(11, 88, 114, 0.20)"
-      size={600}
-    >
+    <footer ref={footRef} className="foot">
       <div className="foot-shell">
         <div className="foot-top">
           <motion.div
@@ -194,14 +188,9 @@ export default function Footer({
                     onClick={() => onAsk(t.regions.items[regency].question)}
                   >
                     <span>{regency}</span>
-                    <span className="foot-reg-meta">
-                      {counts[regency] != null && (
-                        <span className="foot-count">{counts[regency].toLocaleString(locale)}</span>
-                      )}
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </span>
+                    {counts[regency] != null && (
+                      <span className="foot-count">{counts[regency].toLocaleString(locale)}</span>
+                    )}
                   </button>
                 </li>
               ))}
@@ -290,6 +279,6 @@ export default function Footer({
         y={sy}
         visible={Boolean(hoveredRegency)}
       />
-    </SpotlightSurface>
+    </footer>
   )
 }

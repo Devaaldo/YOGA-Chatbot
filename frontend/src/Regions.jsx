@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { SpotlightSurface } from './InteractiveMotion.jsx'
 import { EASE, SPRING, VIEWPORT } from './motion.js'
 import { RegionScene } from './Scenes.jsx'
 
@@ -31,14 +30,7 @@ export default function Regions({ t, counts, lang, onAsk }) {
   const visible = ORDER.slice(windowStart, windowStart + 3)
 
   return (
-    <SpotlightSurface
-      as="section"
-      id="kabupaten"
-      className="regions-sec"
-      aria-labelledby="regions-title"
-      color="rgba(11, 88, 114, 0.24)"
-      size={560}
-    >
+    <section id="kabupaten" className="regions-sec" aria-labelledby="regions-title">
       <div className="regions-inner">
         <motion.div
           className="regions-head"
@@ -165,7 +157,7 @@ export default function Regions({ t, counts, lang, onAsk }) {
                           whileTap={{ scale: 0.97 }}
                           onClick={() => onAsk(r.question)}
                         >
-                          {t.regions.ask} &rarr;
+                          {t.regions.ask}
                         </motion.button>
                       </motion.div>
                     </AnimatePresence>
@@ -184,6 +176,6 @@ export default function Regions({ t, counts, lang, onAsk }) {
           })}
         </motion.ul>
       </div>
-    </SpotlightSurface>
+    </section>
   )
 }

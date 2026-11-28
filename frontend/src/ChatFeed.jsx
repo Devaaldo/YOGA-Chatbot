@@ -1,7 +1,39 @@
-import { motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { REGENCIES, fmtDec, priceLabel } from './copy.js'
 import { EASE } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
+
+function BotReplyText({ text, instant = false }) {
+  const reduced = useReducedMotion()
+  const tokens = useMemo(() => text.match(/\S+\s*/g) || [text], [text])
+  const [shown, setShown] = useState(() => (instant || reduced ? tokens.length : 1))
+  const doneRef = useRef(instant || reduced)
+
+  useEffect(() => {
+    if (instant || reduced || doneRef.current) {
+      setShown(tokens.length)
+      doneRef.current = true
+      return undefined
+    }
+    const totalMs = Math.min(380, Math.max(120, tokens.length * 18))
+    const start = performance.now()
+    let raf = 0
+    const step = (now) => {
+      const progress = Math.max(0, Math.min(1, (now - start) / totalMs))
+      setShown(Math.max(1, Math.ceil(tokens.length * progress)))
+      if (progress < 1) {
+        raf = requestAnimationFrame(step)
+      } else {
+        doneRef.current = true
+      }
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [instant, reduced, tokens])
+
+  return <p className="reply">{tokens.slice(0, shown).join('')}</p>
+}
 
 export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = false }) {
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
@@ -12,7 +44,7 @@ export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = 
           key={p.id}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, delay: Math.min(i, 6) * 0.045, ease: EASE }}
+          transition={{ duration: 0.28, delay: 0.14 + Math.min(i, 6) * 0.045, ease: EASE }}
         >
           <motion.button
             type="button"
@@ -165,7 +197,7 @@ export default function ChatFeed({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, ease: EASE }}
             >
-              <p className="reply">{m.text}</p>
+              <BotReplyText text={m.text} instant={Boolean(m.error) || i < messages.length - 1} />
               {m.places?.length > 0 && (
                 <ResultList
                   places={m.places}
@@ -180,14 +212,21 @@ export default function ChatFeed({
           ),
         )}
         {pending && (
-          <motion.p
+          <motion.div
             className="msg bot thinking"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: EASE }}
           >
-            {t.thinking}
-          </motion.p>
+            <span className="typing-dots" aria-hidden="true">
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+            </span>
+            <span className="typing-label">{t.thinking}</span>
+          </motion.div>
         )}
       </div>
 

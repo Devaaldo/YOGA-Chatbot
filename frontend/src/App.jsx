@@ -109,12 +109,18 @@ export default function App() {
     async (text) => {
       const message = text.trim()
       if (!message || pending || server !== 'up') return
+      const started = performance.now()
+      const skipDelay = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       setDraft('')
       setSelected(null)
       setMessages((m) => [...m, { role: 'user', text: message }])
       setPending(true)
       try {
         const r = await api.chat(message, lang)
+        if (!skipDelay) {
+          const wait = Math.max(0, 360 - (performance.now() - started))
+          if (wait > 0) await new Promise((res) => setTimeout(res, wait))
+        }
         setMessages((m) => [...m, { role: 'bot', text: r.reply, places: r.places }])
       } catch {
         setMessages((m) => [...m, { role: 'bot', text: COPY[lang].sendFailed, error: true }])

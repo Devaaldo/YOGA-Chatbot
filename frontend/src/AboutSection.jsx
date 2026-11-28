@@ -49,7 +49,7 @@ export default function AboutSection({ t, total, onOpenChatPage }) {
               whileTap={{ scale: 0.97 }}
               onClick={onOpenChatPage}
             >
-              {t.about.cta} &rarr;
+              {t.about.cta}
             </motion.button>
           </Magnetic>
         </motion.div>
@@ -77,7 +77,7 @@ export default function AboutSection({ t, total, onOpenChatPage }) {
               <span className="relief-hint">{t.about.reliefHint}</span>
             </div>
             <Suspense fallback={<div className="relief-skeleton" aria-hidden="true" />}>
-              <JogjaRelief3D title={t.about.reliefTitle} />
+              <JogjaRelief3D title={t.about.reliefTitle} scrollProgress={scrollYProgress} />
             </Suspense>
             <div className="relief-axis-bar" aria-label={t.about.label}>
               <div className="relief-axis-track">

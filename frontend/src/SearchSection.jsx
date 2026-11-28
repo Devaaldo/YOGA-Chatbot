@@ -151,7 +151,7 @@ export default function SearchSection({ t, lang, onSearchSubmit }) {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              {s.submit} &rarr;
+              {s.submit}
             </motion.button>
           </Magnetic>
         </form>

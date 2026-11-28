@@ -79,7 +79,7 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
               whileTap={{ scale: 0.97 }}
               onClick={onOpenChatPage}
             >
-              {t.popular.viewAll} &rarr;
+              {t.popular.viewAll}
             </motion.button>
           </Magnetic>
         </motion.div>

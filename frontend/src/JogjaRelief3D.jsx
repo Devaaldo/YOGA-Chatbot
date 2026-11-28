@@ -13,7 +13,6 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  PointLight,
   Scene,
   SphereGeometry,
   TubeGeometry,
@@ -46,11 +45,11 @@ function terrainHeight(x, z) {
 
 function colorForElevation(h, z) {
   const c = new Color()
-  if (z > 3.45 && h < 0.06) return c.setHex(0x072b3d)
-  if (h < 0.25) return c.setHex(0x0b4b60).lerp(new Color(0x13677d), h / 0.25)
-  if (h < 0.85) return c.setHex(0x13677d).lerp(new Color(0x2b8da3), (h - 0.25) / 0.6)
-  if (h < 1.45) return c.setHex(0x2b8da3).lerp(new Color(0x7cc3d1), (h - 0.85) / 0.6)
-  return c.setHex(0x7cc3d1).lerp(new Color(0xe4f3f7), Math.min(1, (h - 1.45) / 0.75))
+  if (z > 3.45 && h < 0.06) return c.setHex(0x131b26)
+  if (h < 0.25) return c.setHex(0x1d3329).lerp(new Color(0x284737), h / 0.25)
+  if (h < 0.85) return c.setHex(0x284737).lerp(new Color(0x4a6457), (h - 0.25) / 0.6)
+  if (h < 1.45) return c.setHex(0x4a6457).lerp(new Color(0x6d756f), (h - 0.85) / 0.6)
+  return c.setHex(0x6d756f).lerp(new Color(0xdad3c7), Math.min(1, (h - 1.45) / 0.75))
 }
 
 const AXIS_POINTS = [
@@ -61,7 +60,7 @@ const AXIS_POINTS = [
   { x: 0.04, z: 3.18 },
 ]
 
-export default function JogjaRelief3D({ title }) {
+export default function JogjaRelief3D({ title, scrollProgress }) {
   const hostRef = useRef(null)
   const canvasRef = useRef(null)
   const reduced = useReducedMotion()
@@ -91,15 +90,16 @@ export default function JogjaRelief3D({ title }) {
     camera.position.set(0, 5.2, 8.8)
     camera.lookAt(0, 0.35, 0)
 
-    const ambient = new AmbientLight(0x9bd3e0, 0.95)
-    const sun = new DirectionalLight(0xf6fbff, 1.65)
+    const ambient = new AmbientLight(0xdcd8ce, 0.85)
+    const sun = new DirectionalLight(0xfffcf5, 1.55)
     sun.position.set(5, 8, 4)
-    const rim = new DirectionalLight(0x38b4d2, 0.85)
+    const rim = new DirectionalLight(0x557566, 0.65)
     rim.position.set(-6, 4, -5)
     scene.add(ambient, sun, rim)
 
+    const initialScroll = scrollProgress?.get?.() ?? 0.45
     const pivot = new Group()
-    pivot.rotation.y = -0.44
+    pivot.rotation.y = -0.58 + initialScroll * 0.65
     pivot.rotation.x = 0.08
     scene.add(pivot)
 
@@ -123,17 +123,17 @@ export default function JogjaRelief3D({ title }) {
     const reliefMat = new MeshStandardMaterial({
       vertexColors: true,
       flatShading: true,
-      roughness: 0.72,
-      metalness: 0.08,
+      roughness: 0.78,
+      metalness: 0.04,
     })
     const reliefMesh = new Mesh(planeGeo, reliefMat)
     pivot.add(reliefMesh)
 
     const wireMat = new MeshBasicMaterial({
-      color: 0x5ed2e8,
+      color: 0xdcd6ca,
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.08,
     })
     const wireMesh = new Mesh(planeGeo, wireMat)
     wireMesh.position.y = 0.006
@@ -141,15 +141,15 @@ export default function JogjaRelief3D({ title }) {
 
     const axisVectors = AXIS_POINTS.map((p) => new Vector3(p.x, terrainHeight(p.x, p.z) + 0.16, p.z))
     const curve = new CatmullRomCurve3(axisVectors)
-    const tubeGeo = new TubeGeometry(curve, 64, 0.036, 8, false)
-    const tubeMat = new MeshBasicMaterial({ color: 0x8ef1ff })
+    const tubeGeo = new TubeGeometry(curve, 64, 0.028, 8, false)
+    const tubeMat = new MeshBasicMaterial({ color: 0xede9df })
     const tubeMesh = new Mesh(tubeGeo, tubeMat)
     pivot.add(tubeMesh)
 
-    const pinGeo = new SphereGeometry(0.085, 12, 12)
-    const pinMat = new MeshBasicMaterial({ color: 0xeffbff })
-    const stemGeo = new CylinderGeometry(0.015, 0.015, 0.16, 6)
-    const stemMat = new MeshBasicMaterial({ color: 0x5ed2e8 })
+    const pinGeo = new SphereGeometry(0.08, 12, 12)
+    const pinMat = new MeshBasicMaterial({ color: 0xf3efe6 })
+    const stemGeo = new CylinderGeometry(0.014, 0.014, 0.16, 6)
+    const stemMat = new MeshBasicMaterial({ color: 0xb5b0a5 })
 
     axisVectors.forEach((v) => {
       const head = new Mesh(pinGeo, pinMat)
@@ -159,22 +159,51 @@ export default function JogjaRelief3D({ title }) {
       pivot.add(head, stem)
     })
 
-    const beaconGeo = new SphereGeometry(0.11, 14, 14)
-    const beaconMat = new MeshBasicMaterial({ color: 0xffffff })
-    const beaconMesh = new Mesh(beaconGeo, beaconMat)
-    const beaconLight = new PointLight(0x8ef1ff, 1.4, 3.2)
-    beaconMesh.add(beaconLight)
-    pivot.add(beaconMesh)
-
-    let targetRotY = -0.44
-    let targetRotX = 0.08
+    let dragYaw = 0
+    let dragPitch = 0
+    let scrollVal = initialScroll
     let dragging = false
     let lastX = 0
     let lastY = 0
     let active = true
+    let needsRender = true
     let rafId = 0
-    let prevTs = performance.now()
-    let elapsed = 0
+
+    const tick = () => {
+      if (!active) {
+        rafId = 0
+        return
+      }
+      const targetYaw = -0.58 + (reduced ? 0.45 : scrollVal) * 0.65 + dragYaw
+      const targetPitch = 0.08 + dragPitch
+      const dy = targetYaw - pivot.rotation.y
+      const dx = targetPitch - pivot.rotation.x
+
+      if (reduced) {
+        pivot.rotation.y = targetYaw
+        pivot.rotation.x = targetPitch
+        renderer.render(scene, camera)
+        rafId = 0
+        return
+      }
+
+      if (Math.abs(dy) > 0.0004 || Math.abs(dx) > 0.0004 || needsRender || dragging) {
+        pivot.rotation.y += dy * 0.14
+        pivot.rotation.x += dx * 0.14
+        renderer.render(scene, camera)
+        needsRender = false
+        rafId = requestAnimationFrame(tick)
+      } else {
+        rafId = 0
+      }
+    }
+
+    const wake = () => {
+      needsRender = true
+      if (active && !rafId) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
 
     const resize = () => {
       const w = host.clientWidth || 320
@@ -182,6 +211,7 @@ export default function JogjaRelief3D({ title }) {
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
+      wake()
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -190,19 +220,22 @@ export default function JogjaRelief3D({ title }) {
     const io = new IntersectionObserver(
       (entries) => {
         active = entries[0]?.isIntersecting ?? true
-        if (active && !rafId) {
-          prevTs = performance.now()
-          rafId = requestAnimationFrame(tick)
-        }
+        if (active) wake()
       },
       { threshold: 0.05 },
     )
     io.observe(host)
 
+    const unsubScroll = scrollProgress?.on?.('change', (v) => {
+      scrollVal = v
+      wake()
+    })
+
     const onDown = (e) => {
       dragging = true
       lastX = e.clientX
       lastY = e.clientY
+      wake()
     }
     const onMove = (e) => {
       if (!dragging) return
@@ -210,8 +243,9 @@ export default function JogjaRelief3D({ title }) {
       const dy = e.clientY - lastY
       lastX = e.clientX
       lastY = e.clientY
-      targetRotY += dx * 0.0085
-      targetRotX = Math.max(-0.22, Math.min(0.45, targetRotX + dy * 0.0055))
+      dragYaw += dx * 0.0085
+      dragPitch = Math.max(-0.28, Math.min(0.42, dragPitch + dy * 0.0055))
+      wake()
     }
     const onUp = () => {
       dragging = false
@@ -223,35 +257,13 @@ export default function JogjaRelief3D({ title }) {
     window.addEventListener('pointerup', onUp)
     canvas.addEventListener('webglcontextlost', onLost)
 
-    const tick = (now) => {
-      if (!active) {
-        rafId = 0
-        return
-      }
-      const dt = Math.max(0, Math.min(0.05, (now - prevTs) / 1000))
-      prevTs = now
-      elapsed += dt
-
-      if (!dragging && !reduced) {
-        targetRotY += dt * 0.16
-      }
-
-      pivot.rotation.y += (targetRotY - pivot.rotation.y) * 0.1
-      pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.1
-
-      const t = Math.max(0, Math.min(1, reduced ? 0.48 : (elapsed * 0.11) % 1))
-      curve.getPointAt(t, beaconMesh.position)
-
-      renderer.render(scene, camera)
-      rafId = requestAnimationFrame(tick)
-    }
-
-    rafId = requestAnimationFrame(tick)
+    wake()
 
     return () => {
       cancelAnimationFrame(rafId)
       ro.disconnect()
       io.disconnect()
+      if (typeof unsubScroll === 'function') unsubScroll()
       canvas.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
@@ -265,18 +277,16 @@ export default function JogjaRelief3D({ title }) {
       pinMat.dispose()
       stemGeo.dispose()
       stemMat.dispose()
-      beaconGeo.dispose()
-      beaconMat.dispose()
       renderer.dispose()
     }
-  }, [reduced])
+  }, [reduced, scrollProgress])
 
   if (!webglOk) {
     return (
       <div className="relief-fallback" aria-label={title}>
         <svg viewBox="0 0 240 120" aria-hidden="true">
-          <path d="M12 94 Q68 82 96 42 T146 68 T228 96" fill="none" stroke="rgb(142 241 255 / 0.7)" strokeWidth="2" />
-          <line x1="120" y1="22" x2="120" y2="104" stroke="#8ef1ff" strokeWidth="2" strokeDasharray="4 4" />
+          <path d="M12 94 Q68 82 96 42 T146 68 T228 96" fill="none" stroke="rgb(237 233 223 / 0.65)" strokeWidth="2" />
+          <line x1="120" y1="22" x2="120" y2="104" stroke="#ede9df" strokeWidth="2" strokeDasharray="4 4" />
         </svg>
       </div>
     )
