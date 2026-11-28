@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from config.settings import Settings
 from yoga_chatbot.knowledge.knowledge_base import KnowledgeBase, Place
 from yoga_chatbot.nlu.entity_extractor import EntityExtractor
 from yoga_chatbot.nlu.pipeline import NLUPipeline
@@ -23,15 +24,9 @@ KB_PATH = ROOT / "data" / "processed" / "tourism_knowledge_base.json"
 KECAMATAN_PATH = ROOT / "data" / "knowledge" / "kecamatan_diy.json"
 MODEL_DIR = ROOT / "models"
 
-class _Settings:
-    model_dir = MODEL_DIR
-    kecamatan_path = KECAMATAN_PATH
-    greeting_confidence_threshold = 0.7
-    word_count_threshold = 3
-    intent_confidence_threshold = 0.15
-
 kb = KnowledgeBase(KB_PATH)
-nlu = NLUPipeline.from_settings(_Settings)
+# Same thresholds as the Telegram bot (config/settings.py, env-overridable).
+nlu = NLUPipeline.from_settings(Settings())
 extractor = EntityExtractor(KECAMATAN_PATH)
 
 GREETING_INTENTS = {"greeting", "pagi", "siang", "sore", "malam", "goodbye"}
@@ -248,9 +243,11 @@ def _popular(items: list[dict[str, Any]], n: int = 5) -> list[dict[str, Any]]:
                 reverse=True)[:n]
 
 def _detect_type(text: str) -> Optional[str]:
-    t = text.lower()
+    # Drop the regency name first and match whole words: "gunungkidul" (or
+    # "gunung kidul") was read as the place type "gunung".
+    t = re.sub(r"gunung\s*kidul", " ", text.lower())
     for kw, tag in _FINE_TYPES.items():
-        if kw in t:
+        if re.search(rf"\b{re.escape(kw)}(?:es|s)?\b", t):  # English plurals: beaches, temples
             return tag
     return None
 
@@ -387,12 +384,13 @@ def build_itinerary(text, regency, lang):
               f"Rencana {days} hari di {regency or 'Yogyakarta'}",
               f"A {days}-day plan in {regency or 'Yogyakarta'}")
     budget = _L(lang, f"Perkiraan tiket {_rupiah(total)}", f"Estimated tickets {_rupiah(total)}")
-    reply = head + " — " + " · ".join(segments) + ". " + budget + "."
+    # One line per day; the web renders replies with line breaks kept.
+    reply = head + ":\n" + "\n".join(segments) + "\n" + budget + "."
     return picks, reply
 
 
 # FastAPI app
-app = FastAPI(title="Jelajah Jogja API", version="1.0.0")
+app = FastAPI(title="YOGA API", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # tighten to your frontend origin in production
@@ -424,6 +422,21 @@ def meta() -> dict[str, Any]:
         "regencies": [{"name": k, "count": v} for k, v in sorted(regs.items(), key=lambda x: -x[1])],
         "total": len(ALL_PLACES),
     }
+
+
+# Compact [id, lat, lng] rows for the web's map: ~60 KB instead of the ~3 MB
+# that /api/places would cost just to draw dots.
+POINTS: list[list[float]] = [
+    [m["id"], round(m["lat"], 5), round(m["lng"], 5)]
+    for m in ALL_PLACES
+    # One source row sits at (0, 0) with no real coordinates; leave it off the map.
+    if m["lat"] and m["lng"]
+]
+
+
+@app.get("/api/points")
+def points() -> dict[str, Any]:
+    return {"points": POINTS}
 
 
 @app.get("/api/places")

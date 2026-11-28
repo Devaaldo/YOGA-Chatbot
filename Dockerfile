@@ -1,4 +1,4 @@
-# Jelajah Jogja API — container image (Hugging Face Spaces / any Docker host).
+# YOGA API: container image (Hugging Face Spaces / any Docker host).
 # Serves the FastAPI backend (NLU model + knowledge base) on port 7860.
 FROM python:3.11-slim
 
