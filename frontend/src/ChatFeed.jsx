@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { REGENCIES, fmtDec, priceLabel } from './copy.js'
+import { EASE } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
 export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = false }) {
@@ -6,10 +8,17 @@ export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = 
   return (
     <ol className={`results${showThumb ? ' is-page' : ''}`}>
       {places.map((p, i) => (
-        <li key={p.id}>
-          <button
+        <motion.li
+          key={p.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: Math.min(i, 6) * 0.045, ease: EASE }}
+        >
+          <motion.button
             type="button"
             className={`result${p.id === selectedId ? ' is-active' : ''}`}
+            whileHover={{ x: 2 }}
+            whileTap={{ scale: 0.99 }}
             onClick={() => onSelect(p)}
           >
             <span className="result-rank" aria-hidden="true">{i + 1}</span>
@@ -31,8 +40,8 @@ export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = 
               <span>{priceLabel(p, t)}</span>
               <span>{p.hasRating ? `${fmtDec(p.rating, locale)}/5` : t.noRating}</span>
             </span>
-          </button>
-        </li>
+          </motion.button>
+        </motion.li>
       ))}
     </ol>
   )
@@ -62,7 +71,12 @@ export default function ChatFeed({
     <>
       <div className={`log${isPage ? ' is-page' : ''}`} ref={logRef} aria-live="polite">
         {isPage && !messages.length ? (
-          <div className="welcome-card">
+          <motion.div
+            className="welcome-card"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
             <div className="welcome-banner">
               <img src={ART_PATHS.hero} alt="" className="welcome-banner-img" />
               <div className="welcome-banner-copy">
@@ -74,28 +88,42 @@ export default function ChatFeed({
               <div className="welcome-body">
                 <p className="welcome-sub">{t.chat.emptySub}</p>
                 <div className="prompt-grid">
-                  {t.examples.map((e) => (
-                    <button key={e} type="button" className="prompt-card" onClick={() => onSend(e)}>
+                  {t.examples.map((e, i) => (
+                    <motion.button
+                      key={e}
+                      type="button"
+                      className="prompt-card"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.08 + i * 0.05, ease: EASE }}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => onSend(e)}
+                    >
                       <span>{e}</span>
                       <span aria-hidden="true">&rarr;</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
                 <div className="regency-quick">
-                  {REGENCIES.map((r) => (
-                    <button
+                  {REGENCIES.map((r, i) => (
+                    <motion.button
                       key={r}
                       type="button"
                       className="regency-pill"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: 0.24 + i * 0.035, ease: EASE }}
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => onSend(t.regions.items[r].question)}
                     >
                       {r}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         ) : (
           <div className="msg bot intro">
             <p>{t.intro(total)}</p>
@@ -120,9 +148,23 @@ export default function ChatFeed({
 
         {messages.map((m, i) =>
           m.role === 'user' ? (
-            <p key={i} className="msg user">{m.text}</p>
+            <motion.p
+              key={i}
+              className="msg user"
+              initial={{ opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, ease: EASE }}
+            >
+              {m.text}
+            </motion.p>
           ) : (
-            <div key={i} className={`msg bot${m.error ? ' is-error' : ''}`}>
+            <motion.div
+              key={i}
+              className={`msg bot${m.error ? ' is-error' : ''}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: EASE }}
+            >
               <p className="reply">{m.text}</p>
               {m.places?.length > 0 && (
                 <ResultList
@@ -134,10 +176,19 @@ export default function ChatFeed({
                   showThumb={isPage}
                 />
               )}
-            </div>
+            </motion.div>
           ),
         )}
-        {pending && <p className="msg bot thinking">{t.thinking}</p>}
+        {pending && (
+          <motion.p
+            className="msg bot thinking"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+          >
+            {t.thinking}
+          </motion.p>
+        )}
       </div>
 
       <form
@@ -158,14 +209,15 @@ export default function ChatFeed({
           disabled={!ready}
           onChange={(e) => onDraftChange(e.target.value)}
         />
-        <button
+        <motion.button
           type="submit"
           className="send"
+          whileTap={{ scale: 0.94 }}
           disabled={!ready || pending || !draft.trim()}
           aria-label={t.send}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-        </button>
+        </motion.button>
       </form>
     </>
   )

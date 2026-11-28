@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
+import { EASE } from './motion.js'
 
 export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) {
   const [tone, setTone] = useState('top') // 'top' | 'dark' | 'light'
   const [menuOpen, setMenuOpen] = useState(false)
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 })
 
   useEffect(() => {
     const isOver = (el, navH) => {
@@ -40,6 +44,7 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
 
   return (
     <header className={`topnav is-${tone}`}>
+      <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />
       <div className="topnav-inner">
         <div className="topnav-left">
           <a
@@ -93,16 +98,24 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="topnav-drawer">
-          <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
-          <a href="#populer" onClick={(e) => { e.preventDefault(); jump('populer') }}>{t.nav.popular}</a>
-          <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
-          <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
-          <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
-          <button type="button" onClick={() => { setMenuOpen(false); onOpenChatPage() }}>{t.nav.chatPage}</button>
-        </div>
-      )}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="topnav-drawer"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: EASE }}
+          >
+            <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
+            <a href="#populer" onClick={(e) => { e.preventDefault(); jump('populer') }}>{t.nav.popular}</a>
+            <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
+            <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
+            <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
+            <button type="button" onClick={() => { setMenuOpen(false); onOpenChatPage() }}>{t.nav.chatPage}</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

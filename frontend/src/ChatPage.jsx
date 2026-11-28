@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import ChatFeed from './ChatFeed.jsx'
 import DiyMap from './DiyMap.jsx'
 import PlaceSheet from './PlaceSheet.jsx'
+import { EASE, SPRING } from './motion.js'
 
 export default function ChatPage({
   t,
@@ -43,7 +45,13 @@ export default function ChatPage({
   }
 
   return (
-    <section className={`app tab-${mobileTab}`} aria-label={t.nav.chatPage}>
+    <motion.section
+      className={`app tab-${mobileTab}`}
+      aria-label={t.nav.chatPage}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25, ease: EASE }}
+    >
       <header className="chatpage-top">
         <div className="chatpage-left">
           <button type="button" className="back-home" onClick={onBackHome} aria-label={t.nav.homeLabel}>
@@ -81,7 +89,10 @@ export default function ChatPage({
           className={`chatpage-tab${mobileTab === 'chat' ? ' is-active' : ''}`}
           onClick={() => setMobileTab('chat')}
         >
-          {t.chat.tabChat}
+          <span>{t.chat.tabChat}</span>
+          {mobileTab === 'chat' && (
+            <motion.span layoutId="chatpage-tab-line" className="chatpage-tab-line" transition={SPRING} />
+          )}
         </button>
         <button
           type="button"
@@ -90,8 +101,13 @@ export default function ChatPage({
           className={`chatpage-tab${mobileTab === 'map' ? ' is-active' : ''}`}
           onClick={() => setMobileTab('map')}
         >
-          {t.chat.tabMap}
-          {results.length > 0 ? ` (${results.length})` : ''}
+          <span>
+            {t.chat.tabMap}
+            {results.length > 0 ? ` (${results.length})` : ''}
+          </span>
+          {mobileTab === 'map' && (
+            <motion.span layoutId="chatpage-tab-line" className="chatpage-tab-line" transition={SPRING} />
+          )}
         </button>
       </div>
 
@@ -125,8 +141,10 @@ export default function ChatPage({
           onSelect={onSelect}
           t={t}
         />
-        {selected && <PlaceSheet place={selected} lang={lang} t={t} onClose={onCloseSheet} />}
+        <AnimatePresence>
+          {selected && <PlaceSheet key={selected.id} place={selected} lang={lang} t={t} onClose={onCloseSheet} />}
+        </AnimatePresence>
       </aside>
-    </section>
+    </motion.section>
   )
 }

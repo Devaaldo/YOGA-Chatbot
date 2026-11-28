@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { fmtDec, priceLabel } from './copy.js'
+import { EASE, SPRING, VIEWPORT } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
 function CategoryIcon({ id }) {
@@ -57,25 +59,43 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
   return (
     <section id="populer" className="pop-sec" aria-labelledby="pop-title">
       <div className="pop-inner">
-        <div className="pop-head">
+        <motion.div
+          className="pop-head"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT}
+          transition={{ duration: 0.55, ease: EASE }}
+        >
           <div>
             <h2 id="pop-title">{t.popular.title}</h2>
             <p className="pop-lead">{t.popular.lead}</p>
           </div>
-          <button type="button" className="link-cta dark" onClick={onOpenChatPage}>
+          <motion.button
+            type="button"
+            className="link-cta dark"
+            whileHover={{ x: 2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onOpenChatPage}
+          >
             {t.popular.viewAll} &rarr;
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
 
         {places.length === 0 ? (
           <p className="pop-status" role="status">{t.server[server]}</p>
         ) : (
           <div className="pop-grid">
-            {places.map((p) => (
-              <button
+            {places.map((p, idx) => (
+              <motion.button
                 key={p.id}
                 type="button"
                 className="pop-card"
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={VIEWPORT}
+                transition={{ duration: 0.52, delay: idx * 0.08, ease: EASE }}
+                whileHover={{ y: -6, transition: SPRING }}
+                whileTap={{ scale: 0.99 }}
                 onClick={() => onSelectPopular(p)}
               >
                 <img
@@ -100,21 +120,33 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
                   </span>
                   <span className="pop-price">{priceLabel(p, t)}</span>
                 </span>
-              </button>
+              </motion.button>
             ))}
           </div>
         )}
 
         <ul className="cat-strip" aria-label={t.search.categoryLabel}>
-          {t.popular.categories.map((cat) => (
-            <li key={cat.id}>
-              <button type="button" className="cat-chip" onClick={() => onAskCategory(cat.query)}>
+          {t.popular.categories.map((cat, idx) => (
+            <motion.li
+              key={cat.id}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT}
+              transition={{ duration: 0.42, delay: 0.18 + idx * 0.045, ease: EASE }}
+            >
+              <motion.button
+                type="button"
+                className="cat-chip"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => onAskCategory(cat.query)}
+              >
                 <span className="cat-icon">
                   <CategoryIcon id={cat.id} />
                 </span>
                 <span>{cat.label}</span>
-              </button>
-            </li>
+              </motion.button>
+            </motion.li>
           ))}
         </ul>
       </div>

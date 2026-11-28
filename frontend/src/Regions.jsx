@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { EASE, SPRING, VIEWPORT } from './motion.js'
 import { RegionScene } from './Scenes.jsx'
 
 const ORDER = ['Sleman', 'Kota Yogyakarta', 'Bantul', 'Gunungkidul', 'Kulon Progo']
@@ -6,19 +8,36 @@ const ORDER = ['Sleman', 'Kota Yogyakarta', 'Bantul', 'Gunungkidul', 'Kulon Prog
 export default function Regions({ t, counts, lang, onAsk }) {
   // Start with index 1 active so the middle card opens elevated, mirroring ZUBOX's 01 / [02] / 03 layout.
   const [activeIdx, setActiveIdx] = useState(1)
+  const [dir, setDir] = useState(1)
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
 
-  const prev = () => setActiveIdx((i) => (i - 1 + ORDER.length) % ORDER.length)
-  const next = () => setActiveIdx((i) => (i + 1) % ORDER.length)
+  const selectIdx = (idx) => {
+    if (idx === activeIdx) return
+    setDir(idx > activeIdx ? 1 : -1)
+    setActiveIdx(idx)
+  }
+  const prev = () => {
+    setDir(-1)
+    setActiveIdx((i) => (i - 1 + ORDER.length) % ORDER.length)
+  }
+  const next = () => {
+    setDir(1)
+    setActiveIdx((i) => (i + 1) % ORDER.length)
+  }
 
-  // Sliding 3-card window on desktop so all 5 regencies remain reachable via arrows.
   const windowStart = Math.max(0, Math.min(activeIdx - 1, ORDER.length - 3))
   const visible = ORDER.slice(windowStart, windowStart + 3)
 
   return (
     <section id="kabupaten" className="regions-sec" aria-labelledby="regions-title">
       <div className="regions-inner">
-        <div className="regions-head">
+        <motion.div
+          className="regions-head"
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
           <div className="regions-head-left">
             <p className="sec-kicker">{t.regions.label}</p>
             <h2 id="regions-title" className="sec-title">
@@ -32,31 +51,50 @@ export default function Regions({ t, counts, lang, onAsk }) {
             <div className="carousel-controls">
               <div className="reg-dots" role="tablist" aria-label={t.regions.label}>
                 {ORDER.map((name, idx) => (
-                  <button
+                  <motion.button
                     key={name}
                     type="button"
                     role="tab"
                     aria-selected={idx === activeIdx}
                     className={`reg-dot${idx === activeIdx ? ' is-active' : ''}`}
-                    onClick={() => setActiveIdx(idx)}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={() => selectIdx(idx)}
                   >
                     {String(idx + 1).padStart(2, '0')}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
               <div className="arrow-pair">
-                <button type="button" className="arrow-btn" onClick={prev} aria-label={t.regions.prev}>
+                <motion.button
+                  type="button"
+                  className="arrow-btn"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={prev}
+                  aria-label={t.regions.prev}
+                >
                   &larr;
-                </button>
-                <button type="button" className="arrow-btn" onClick={next} aria-label={t.regions.next}>
+                </motion.button>
+                <motion.button
+                  type="button"
+                  className="arrow-btn"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={next}
+                  aria-label={t.regions.next}
+                >
                   &rarr;
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <ul className="reg-strip">
+        <motion.ul
+          className="reg-strip"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT}
+          transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+        >
           {ORDER.map((name, idx) => {
             const r = t.regions.items[name]
             const active = idx === activeIdx
@@ -68,21 +106,46 @@ export default function Regions({ t, counts, lang, onAsk }) {
               >
                 {active ? (
                   <div className="reg-card-inner">
-                    <div className="reg-vignette" aria-hidden="true">
-                      <RegionScene name={name} alt="" className="reg-vignette-img" loading="eager" />
-                    </div>
-                    <span className="reg-num">{String(idx + 1).padStart(2, '0')}</span>
-                    <h3>{name}</h3>
-                    <p className="reg-count">
-                      {counts[name] != null ? t.regions.count(counts[name].toLocaleString(locale)) : '\u00a0'}
-                    </p>
-                    <p className="reg-about">{r.about}</p>
-                    <button type="button" className="link-cta light" onClick={() => onAsk(r.question)}>
-                      {t.regions.ask} &rarr;
-                    </button>
+                    <AnimatePresence mode="wait" custom={dir}>
+                      <motion.div
+                        key={name}
+                        className="reg-card-motion"
+                        custom={dir}
+                        initial={{ opacity: 0, x: dir * 22 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: dir * -18 }}
+                        transition={{ duration: 0.26, ease: EASE }}
+                      >
+                        <motion.div
+                          className="reg-vignette"
+                          aria-hidden="true"
+                          initial={{ scale: 0.78, rotate: dir * 6, opacity: 0 }}
+                          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                          exit={{ scale: 0.84, opacity: 0 }}
+                          transition={SPRING}
+                        >
+                          <RegionScene name={name} alt="" className="reg-vignette-img" loading="eager" />
+                        </motion.div>
+                        <span className="reg-num">{String(idx + 1).padStart(2, '0')}</span>
+                        <h3>{name}</h3>
+                        <p className="reg-count">
+                          {counts[name] != null ? t.regions.count(counts[name].toLocaleString(locale)) : '\u00a0'}
+                        </p>
+                        <p className="reg-about">{r.about}</p>
+                        <motion.button
+                          type="button"
+                          className="link-cta light"
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => onAsk(r.question)}
+                        >
+                          {t.regions.ask} &rarr;
+                        </motion.button>
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
                 ) : (
-                  <button type="button" className="reg-card-idle" onClick={() => setActiveIdx(idx)}>
+                  <button type="button" className="reg-card-idle" onClick={() => selectIdx(idx)}>
                     <span className="reg-num">{String(idx + 1).padStart(2, '0')}</span>
                     <span className="reg-idle-name">{name}</span>
                     <span className="reg-idle-count">
@@ -93,7 +156,7 @@ export default function Regions({ t, counts, lang, onAsk }) {
               </li>
             )
           })}
-        </ul>
+        </motion.ul>
       </div>
     </section>
   )

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { motion } from 'motion/react'
 import { fmtDec, priceLabel, rupiah } from './copy.js'
+import { SPRING } from './motion.js'
 import { ART_PATHS } from './Scenes.jsx'
 
 export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
@@ -25,7 +27,16 @@ export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
   ].filter(Boolean)
 
   return (
-    <section className="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title">
+    <motion.section
+      className="sheet"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="sheet-title"
+      initial={{ opacity: 0, y: 26, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 20, scale: 0.98 }}
+      transition={SPRING}
+    >
       <div className="sheet-banner">
         <img
           src={ART_PATHS[place.regency] || ART_PATHS.hero}
@@ -67,6 +78,6 @@ export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
           </a>
         ) : null}
       </div>
-    </section>
+    </motion.section>
   )
 }

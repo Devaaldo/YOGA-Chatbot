@@ -43,3 +43,10 @@
 
 Seven custom painterly digital landscape illustrations stored as optimized WebP assets in `public/art/` (< 105 KB each):
 `hero-jogja.webp` (1920x1072), `sleman.webp`, `kota-yogyakarta.webp`, `bantul.webp`, `gunungkidul.webp`, `kulon-progo.webp`, and `search-jogja.webp` (all 1200x670).
+
+## Motion
+
+Choreographed via `motion` (`src/motion.js` + `<MotionConfig reducedMotion="user">` in `App.jsx`) with zero endless loops:
+- **Scroll-linked:** `TopNav` reading progress hairline, plus continuous scroll parallax across `Hero`, `AboutSection`, and `HighlightsSection`.
+- **Section & card reveals:** Masked Hero display slide-up, staggered Popular cards + category chips, `SearchSection` staggered trip builder, and one-shot `CountUp` on the 4-column footer stats strip (`viewport={{ once: true, amount: 0.12 }}`).
+- **Interactive transitions:** Direction-aware `AnimatePresence` carousel slides in `Regions` (with spring vignette pop) and `HighlightsSection`, spring `ChatWidget` dock open/close, staggered `ResultList` rows, shared `layoutId` mobile tab underline in `ChatPage`, spring `PlaceSheet`, and CSS `pinPop` map markers.

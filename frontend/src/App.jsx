@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { MotionConfig, motion } from 'motion/react'
 import * as api from './api.js'
 import { COPY } from './copy.js'
+import { CountUp, EASE, VIEWPORT } from './motion.js'
 import TopNav from './TopNav.jsx'
 import Hero from './Hero.jsx'
 import PopularSection from './PopularSection.jsx'
@@ -164,109 +166,113 @@ export default function App() {
   const ready = server === 'up'
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
 
-  if (view === 'chat') {
-    return (
-      <ChatPage
-        t={t}
-        lang={lang}
-        server={server}
-        ready={ready}
-        total={total}
-        pts={pts}
-        results={results}
-        messages={messages}
-        pending={pending}
-        selected={selected}
-        onSelect={setSelected}
-        onCloseSheet={closeSheet}
-        onClearChat={clearChat}
-        onSend={send}
-        draft={draft}
-        onDraftChange={setDraft}
-        onToggleLang={toggleLang}
-        onBackHome={() => goHome()}
-      />
-    )
-  }
+  const statItems = [
+    { value: total || 2559, label: t.stats.places },
+    { value: 5, label: t.stats.regencies },
+    { value: 12, label: t.stats.intents },
+    { value: 2, label: t.stats.languages },
+  ]
 
   return (
-    <>
-      <TopNav
-        t={t}
-        onToggleLang={toggleLang}
-        onOpenChatPage={openChatPage}
-        onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
-      />
-      <main>
-        <Hero
-          t={t}
-          lang={lang}
-          total={total}
-          onStartChat={() => setChatOpen(true)}
-          onHeroSearch={askInFullPage}
-        />
-        <PopularSection
+    <MotionConfig reducedMotion="user">
+      {view === 'chat' ? (
+        <ChatPage
           t={t}
           lang={lang}
           server={server}
-          places={popularPlaces}
-          onSelectPopular={openPlaceOnMap}
-          onAskCategory={askInWidget}
-          onOpenChatPage={openChatPage}
+          ready={ready}
+          total={total}
+          pts={pts}
+          results={results}
+          messages={messages}
+          pending={pending}
+          selected={selected}
+          onSelect={setSelected}
+          onCloseSheet={closeSheet}
+          onClearChat={clearChat}
+          onSend={send}
+          draft={draft}
+          onDraftChange={setDraft}
+          onToggleLang={toggleLang}
+          onBackHome={() => goHome()}
         />
-        <AboutSection t={t} total={total} onOpenChatPage={openChatPage} />
-        <Regions t={t} counts={counts} lang={lang} onAsk={askInWidget} />
-        <HighlightsSection t={t} onAsk={askInWidget} />
-        <SearchSection t={t} lang={lang} onSearchSubmit={askInFullPage} />
-      </main>
-      <footer className="foot">
-        <div className="stats-strip" aria-label={t.stats.places}>
-          <div className="stat-item">
-            <strong>{(total || 2559).toLocaleString(locale)}</strong>
-            <span>{t.stats.places}</span>
-          </div>
-          <div className="stat-item">
-            <strong>5</strong>
-            <span>{t.stats.regencies}</span>
-          </div>
-          <div className="stat-item">
-            <strong>12</strong>
-            <span>{t.stats.intents}</span>
-          </div>
-          <div className="stat-item">
-            <strong>2</strong>
-            <span>{t.stats.languages}</span>
-          </div>
-        </div>
-        <div className="foot-inner">
-          <p>{t.footer.data}</p>
-          <p>
-            {t.footer.art}{' '}
-            <button type="button" className="foot-link" onClick={openChatPage}>{t.nav.chatPage}</button>{' '}
-            &middot;{' '}
-            <a href="https://github.com/Devaaldo/YOGA-Chatbot">{t.footer.code}</a>
-          </p>
-        </div>
-      </footer>
-      <ChatWidget
-        open={chatOpen}
-        onOpen={() => setChatOpen(true)}
-        onClose={() => setChatOpen(false)}
-        onOpenFullPage={openChatPage}
-        t={t}
-        lang={lang}
-        server={server}
-        ready={ready}
-        total={total}
-        messages={messages}
-        pending={pending}
-        selected={selected}
-        onSelect={setSelected}
-        onClearSelect={closeSheet}
-        onSend={send}
-        draft={draft}
-        onDraftChange={setDraft}
-      />
-    </>
+      ) : (
+        <>
+          <TopNav
+            t={t}
+            onToggleLang={toggleLang}
+            onOpenChatPage={openChatPage}
+            onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+          />
+          <main>
+            <Hero
+              t={t}
+              lang={lang}
+              total={total}
+              onStartChat={() => setChatOpen(true)}
+              onHeroSearch={askInFullPage}
+            />
+            <PopularSection
+              t={t}
+              lang={lang}
+              server={server}
+              places={popularPlaces}
+              onSelectPopular={openPlaceOnMap}
+              onAskCategory={askInWidget}
+              onOpenChatPage={openChatPage}
+            />
+            <AboutSection t={t} total={total} onOpenChatPage={openChatPage} />
+            <Regions t={t} counts={counts} lang={lang} onAsk={askInWidget} />
+            <HighlightsSection t={t} onAsk={askInWidget} />
+            <SearchSection t={t} lang={lang} onSearchSubmit={askInFullPage} />
+          </main>
+          <footer className="foot">
+            <div className="stats-strip" aria-label={t.stats.places}>
+              {statItems.map((st, idx) => (
+                <motion.div
+                  key={st.label}
+                  className="stat-item"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT}
+                  transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE }}
+                >
+                  <strong><CountUp value={st.value} locale={locale} /></strong>
+                  <span>{st.label}</span>
+                </motion.div>
+              ))}
+            </div>
+            <div className="foot-inner">
+              <p>{t.footer.data}</p>
+              <p>
+                {t.footer.art}{' '}
+                <button type="button" className="foot-link" onClick={openChatPage}>{t.nav.chatPage}</button>{' '}
+                &middot;{' '}
+                <a href="https://github.com/Devaaldo/YOGA-Chatbot">{t.footer.code}</a>
+              </p>
+            </div>
+          </footer>
+          <ChatWidget
+            open={chatOpen}
+            onOpen={() => setChatOpen(true)}
+            onClose={() => setChatOpen(false)}
+            onOpenFullPage={openChatPage}
+            t={t}
+            lang={lang}
+            server={server}
+            ready={ready}
+            total={total}
+            messages={messages}
+            pending={pending}
+            selected={selected}
+            onSelect={setSelected}
+            onClearSelect={closeSheet}
+            onSend={send}
+            draft={draft}
+            onDraftChange={setDraft}
+          />
+        </>
+      )}
+    </MotionConfig>
   )
 }
