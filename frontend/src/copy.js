@@ -63,6 +63,8 @@ export const COPY = {
       label: 'Sumbu Filosofi',
       titleLines: ['Lebih dekat', 'dengan Jogja'],
       cta: 'Buka peta 2.559 titik',
+      reliefTitle: 'Relief 3D Sumbu Filosofi',
+      reliefHint: 'Geser untuk memutar 3D',
       body: (n) =>
         `Dari lereng Merapi hingga pesisir Samudra Hindia, katalog YOGA merangkum ${n ? n.toLocaleString('id-ID') : '2.559'} tempat wisata di Daerah Istimewa Yogyakarta. Tanyakan pantai murah, candi sepi, museum kota, atau susun rencana perjalanan singkat dalam satu percakapan.`,
     },
@@ -299,6 +301,8 @@ export const COPY = {
       label: 'Philosophical Axis',
       titleLines: ['Get closer', 'to Jogja'],
       cta: 'Open 2,559-point map',
+      reliefTitle: 'Philosophical Axis 3D Relief',
+      reliefHint: 'Drag to orbit 3D',
       body: (n) =>
         `From the slopes of Mount Merapi to the Indian Ocean coast, YOGA catalogues ${n ? n.toLocaleString('en-US') : '2,559'} destinations across the province. Ask for affordable beaches, quiet temples, city museums, or build a multi-day itinerary in plain language.`,
     },

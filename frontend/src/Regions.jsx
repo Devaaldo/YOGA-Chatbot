@@ -115,10 +115,11 @@ export default function Regions({ t, counts, lang, onAsk }) {
             const r = t.regions.items[name]
             const active = idx === activeIdx
             const inDesktopWindow = visible.includes(name)
+            const posClass = idx < activeIdx ? ' is-left' : idx > activeIdx ? ' is-right' : ''
             return (
               <li
                 key={name}
-                className={`reg-card${active ? ' is-active' : ''}${inDesktopWindow ? ' in-window' : ''}`}
+                className={`reg-card${active ? ' is-active' : ''}${inDesktopWindow ? ' in-window' : ''}${posClass}`}
               >
                 {active ? (
                   <div className="reg-card-inner">
@@ -126,6 +127,7 @@ export default function Regions({ t, counts, lang, onAsk }) {
                       <motion.div
                         key={name}
                         className="reg-card-motion drag-grab"
+                        style={{ transformPerspective: 900 }}
                         custom={dir}
                         drag={reduced ? false : 'x'}
                         dragDirectionLock
@@ -135,10 +137,10 @@ export default function Regions({ t, counts, lang, onAsk }) {
                           if (info.offset.x < -55) next()
                           else if (info.offset.x > 55) prev()
                         }}
-                        initial={{ opacity: 0, x: dir * 22 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: dir * -18 }}
-                        transition={{ duration: 0.26, ease: EASE }}
+                        initial={{ opacity: 0, x: dir * 24, rotateY: dir * 16 }}
+                        animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                        exit={{ opacity: 0, x: dir * -20, rotateY: dir * -12 }}
+                        transition={{ duration: 0.28, ease: EASE }}
                       >
                         <motion.div
                           className="reg-vignette"

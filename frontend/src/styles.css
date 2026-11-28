@@ -406,7 +406,8 @@ a { color: inherit; text-underline-offset: 3px; }
   padding: 0;
   border: 0;
   border-radius: 16px;
-  overflow: hidden;
+  overflow: visible;
+  transform-style: preserve-3d;
   background: #172038;
   text-align: left;
   box-shadow: 0 12px 28px rgb(15 22 49 / 0.12);
@@ -414,7 +415,15 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 @media (min-width: 560px) { .pop-card { aspect-ratio: 3 / 4; } }
 .pop-card:hover { box-shadow: 0 20px 42px rgb(15 22 49 / 0.2); }
-.pop-card::after {
+.pop-card-media {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.pop-card-media::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -433,7 +442,8 @@ a { color: inherit; text-underline-offset: 3px; }
   position: absolute;
   top: 14px;
   left: 14px;
-  z-index: 1;
+  z-index: 3;
+  transform: translateZ(24px);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -452,7 +462,8 @@ a { color: inherit; text-underline-offset: 3px; }
   left: 16px;
   right: 16px;
   bottom: 16px;
-  z-index: 1;
+  z-index: 3;
+  transform: translateZ(34px);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -558,28 +569,63 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 @media (min-width: 820px) { .about-right { padding-top: 32px; } }
 
-.about-axis {
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: rgb(11 35 45 / 0.44);
+.about-relief-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  background: rgb(11 31 42 / 0.62);
   border: 1px solid rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: stretch;
-  gap: 14px;
-  min-width: 240px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 44px rgb(7 18 28 / 0.36);
 }
-.about-axis-svg { width: 24px; height: 140px; flex: none; overflow: visible; }
-.about-axis-labels {
-  list-style: none;
-  margin: 0;
-  padding: 2px 0;
+.relief-head {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
   justify-content: space-between;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.9);
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.relief-title { font-size: 13px; font-weight: 600; color: #fff; }
+.relief-hint { font-size: 12px; color: rgb(255 255 255 / 0.68); }
+.relief-stage, .relief-skeleton, .relief-fallback {
+  width: 100%;
+  height: 210px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, rgb(16 74 96 / 0.45), rgb(9 22 33 / 0.85));
+}
+.relief-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.relief-canvas:active { cursor: grabbing; }
+.relief-fallback svg { width: 100%; height: 100%; display: block; }
+
+.relief-axis-bar { margin-top: 12px; }
+.relief-axis-track {
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+}
+.relief-axis-fill {
+  width: 100%;
+  height: 100%;
+  background: #8ef1ff;
+  transform-origin: 0% 50%;
+}
+.relief-axis-stops {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.78);
 }
 
 /* ---------- Section 3: Five Regencies (Dark #121A0E + Elevated Teal #0B5872) */
@@ -648,12 +694,17 @@ a { color: inherit; text-underline-offset: 3px; }
   display: grid;
   grid-template-columns: 1fr;
   gap: 0;
+  perspective: 1200px;
+  transform-style: preserve-3d;
 }
 .reg-card { display: none; }
-.reg-card.is-active { display: block; }
+.reg-card.is-active { display: block; z-index: 3; }
 @media (min-width: 820px) {
   .reg-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
   .reg-card.in-window { display: flex; }
+  .reg-card.is-active { transform: translateZ(20px); }
+  .reg-card.is-left .reg-card-idle { transform: rotateY(8deg) scale(0.97); transform-origin: right center; }
+  .reg-card.is-right .reg-card-idle { transform: rotateY(-8deg) scale(0.97); transform-origin: left center; }
 }
 
 .reg-card-idle {
@@ -668,7 +719,7 @@ a { color: inherit; text-underline-offset: 3px; }
   justify-content: flex-start;
   gap: 10px;
   text-align: left;
-  transition: background-color 200ms;
+  transition: background-color 200ms, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reg-card-idle:hover { background: #1c2a17; }
 .reg-num {
@@ -1135,6 +1186,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .foot-wordmark-wrap {
   padding: clamp(28px, 4vw, 44px) 0 14px;
   overflow: hidden;
+  perspective: 900px;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 .foot-wordmark {
@@ -1784,7 +1836,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 /* ---------- Interactive Motion Primitives */
 .magnetic-wrap { display: inline-flex; }
-.tilt-card { will-change: transform; }
+.tilt-card { will-change: transform; transform-style: preserve-3d; }
 .tilt-glare-wrap {
   position: absolute;
   inset: 0;

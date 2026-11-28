@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { Suspense, lazy, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Magnetic } from './InteractiveMotion.jsx'
 import { EASE, VIEWPORT } from './motion.js'
 import { RegionScene } from './Scenes.jsx'
+
+const JogjaRelief3D = lazy(() => import('./JogjaRelief3D.jsx'))
 
 const AXIS_LANDMARKS = ['Merapi', 'Tugu Pal Putih', 'Kraton', 'Panggung Krapyak', 'Parangkusumo']
 
@@ -64,38 +66,32 @@ export default function AboutSection({ t, total, onOpenChatPage }) {
           </motion.p>
 
           <motion.div
-            className="about-axis"
-            initial={{ opacity: 0, y: 18 }}
+            className="about-relief-card"
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT}
-            transition={{ duration: 0.55, delay: 0.2, ease: EASE }}
+            transition={{ duration: 0.6, delay: 0.18, ease: EASE }}
           >
-            <svg className="about-axis-svg" viewBox="0 0 24 140" aria-hidden="true">
-              <line x1="12" y1="10" x2="12" y2="130" stroke="rgb(255 255 255 / 0.22)" strokeWidth="1.5" />
-              <motion.path
-                d="M12 10 L12 130"
-                stroke="#fff"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                style={{ pathLength: reduced ? 1 : axisProgress }}
-              />
-              {AXIS_LANDMARKS.map((mark, idx) => (
-                <circle
-                  key={mark}
-                  cx="12"
-                  cy={10 + idx * 30}
-                  r="3.2"
-                  fill="#142919"
-                  stroke="#fff"
-                  strokeWidth="1.6"
+            <div className="relief-head">
+              <span className="relief-title">{t.about.reliefTitle}</span>
+              <span className="relief-hint">{t.about.reliefHint}</span>
+            </div>
+            <Suspense fallback={<div className="relief-skeleton" aria-hidden="true" />}>
+              <JogjaRelief3D title={t.about.reliefTitle} />
+            </Suspense>
+            <div className="relief-axis-bar" aria-label={t.about.label}>
+              <div className="relief-axis-track">
+                <motion.div
+                  className="relief-axis-fill"
+                  style={{ scaleX: reduced ? 1 : axisProgress }}
                 />
-              ))}
-            </svg>
-            <ul className="about-axis-labels" aria-label={t.about.label}>
-              {AXIS_LANDMARKS.map((mark) => (
-                <li key={mark}>{mark}</li>
-              ))}
-            </ul>
+              </div>
+              <div className="relief-axis-stops">
+                {AXIS_LANDMARKS.map((mark) => (
+                  <span key={mark}>{mark}</span>
+                ))}
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

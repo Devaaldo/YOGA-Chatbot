@@ -47,6 +47,7 @@ export default function Footer({
   })
   const wordmarkY = useTransform(scrollYProgress, [0, 1], [18, 0])
   const wordmarkScale = useTransform(scrollYProgress, [0, 1], [0.96, 1])
+  const wordmarkRotateX = useTransform(scrollYProgress, [0, 1], [28, 0])
 
   useEffect(() => {
     setWibTime(formatWibTime(locale))
@@ -239,7 +240,11 @@ export default function Footer({
         <div className="foot-wordmark-wrap" aria-hidden="true">
           <motion.div
             className="foot-wordmark"
-            style={reduced ? undefined : { y: wordmarkY, scale: wordmarkScale }}
+            style={
+              reduced
+                ? undefined
+                : { y: wordmarkY, scale: wordmarkScale, rotateX: wordmarkRotateX, transformOrigin: 'center bottom' }
+            }
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT}

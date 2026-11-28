@@ -104,11 +104,12 @@ export default function HighlightsSection({ t, onAsk }) {
               <motion.div
                 key={`thumb-${idx}`}
                 className="hl-thumb"
+                style={{ transformPerspective: 900 }}
                 custom={dir}
-                initial={{ opacity: 0, scale: 0.9, x: dir * 20 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.92, x: dir * -16 }}
-                transition={{ duration: 0.28, ease: EASE }}
+                initial={{ opacity: 0, scale: 0.9, x: dir * 20, rotateY: dir * 24 }}
+                animate={{ opacity: 1, scale: 1, x: 0, rotateY: 0 }}
+                exit={{ opacity: 0, scale: 0.92, x: dir * -16, rotateY: dir * -20 }}
+                transition={{ duration: 0.3, ease: EASE }}
               >
                 <RegionScene
                   name={item.regency}

@@ -103,15 +103,17 @@ export default function PopularSection({ t, lang, server, places, onSelectPopula
                 whileTap={{ scale: 0.99 }}
                 onClick={() => onSelectPopular(p)}
               >
-                <img
-                  src={ART_PATHS[p.regency] || ART_PATHS.hero}
-                  alt={p.name}
-                  width="1200"
-                  height="670"
-                  loading="lazy"
-                  decoding="async"
-                  className="pop-card-img"
-                />
+                <span className="pop-card-media">
+                  <img
+                    src={ART_PATHS[p.regency] || ART_PATHS.hero}
+                    alt={p.name}
+                    width="1200"
+                    height="670"
+                    loading="lazy"
+                    decoding="async"
+                    className="pop-card-img"
+                  />
+                </span>
                 <span className="pop-rating">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9L12 3Z" />
