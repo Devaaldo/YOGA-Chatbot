@@ -38,6 +38,7 @@ import random
 import sys
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import sklearn
@@ -145,12 +146,105 @@ def cross_validate(
     }
 
 
-def train(input_path: Path, model_dir: Path, kecamatan_path: Path) -> None:
-    # Seed every RNG the pipeline touches. augment_pattern uses the stdlib
-    # `random` module, so without this the augmented set — and therefore the
-    # trained model — would differ on every run.
+def split_and_augment(
+    patterns: list[str], labels: list[str]
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Stratified 80/20 split on raw patterns, then augment the TRAIN side only.
+
+    Re-seeds first so the final model does not depend on whether
+    cross-validation (which also draws from `random`) ran before it.
+    """
+    seed_everything()
+    p_train, p_test, y_train_lbl, y_test_lbl = train_test_split(
+        patterns, labels,
+        test_size=0.2, random_state=RANDOM_STATE, stratify=labels,
+    )
+    aug_patterns, aug_labels = _augment(p_train, y_train_lbl)
+    return aug_patterns, aug_labels, p_test, y_test_lbl
+
+
+def fit_models(
+    train_patterns: list[str],
+    train_labels: list[str],
+    extractor: EntityExtractor,
+    processor: TextProcessor,
+) -> dict[str, Any]:
+    """Fit the five runtime artifacts on (already augmented) training data."""
+    X_train_text = [_preprocess(p, extractor, processor) for p in train_patterns]
+
+    label_encoder = LabelEncoder()
+    label_encoder.fit(train_labels)
+    y_train = label_encoder.transform(train_labels)
+
+    tfidf_main = TfidfVectorizer(
+        max_features=2000, ngram_range=(1, 2), min_df=2, max_df=0.9,
+        token_pattern=r"\b\w+\b",
+    )
+    X_train_main = tfidf_main.fit_transform(X_train_text)
+
+    tfidf_greeting = TfidfVectorizer(
+        max_features=500, ngram_range=(1, 2), min_df=1, max_df=0.9,
+        token_pattern=r"\b\w+\b",
+    )
+    X_train_greet = tfidf_greeting.fit_transform(X_train_text)
+
+    main_svm = SVC(kernel="linear", C=1.0, probability=True,
+                   class_weight="balanced", random_state=RANDOM_STATE)
+    main_svm.fit(X_train_main, y_train)
+
+    # 1 = greeting, 0 = anything else. HybridIntentClassifier reads class 1.
+    greeting_codes = set(label_encoder.transform(sorted(GREETING_INTENTS)))
+    y_train_bin = np.array([1 if c in greeting_codes else 0 for c in y_train])
+    greeting_detector = SVC(kernel="linear", C=1.0, probability=True,
+                            class_weight="balanced", random_state=RANDOM_STATE)
+    greeting_detector.fit(X_train_greet, y_train_bin)
+
+    return {
+        "tfidf_vectorizer.pickle": tfidf_main,
+        "tfidf_greeting.pickle": tfidf_greeting,
+        "svm_model.pkl": main_svm,
+        "greeting_detector.pkl": greeting_detector,
+        "label_encoder.pickle": label_encoder,
+    }
+
+
+def evaluate_svm(
+    artifacts: dict[str, Any],
+    test_patterns: list[str],
+    test_labels: list[str],
+    extractor: EntityExtractor,
+    processor: TextProcessor,
+) -> tuple[float, float, np.ndarray, np.ndarray]:
+    """Main-SVM metrics on the untouched test split (no greeting gate/fallback)."""
+    le = artifacts["label_encoder.pickle"]
+    X_test = artifacts["tfidf_vectorizer.pickle"].transform(
+        [_preprocess(p, extractor, processor) for p in test_patterns])
+    y_test = le.transform(test_labels)
+    y_pred = artifacts["svm_model.pkl"].predict(X_test)
+    acc = accuracy_score(y_test, y_pred)
+    macro_f1 = f1_score(y_test, y_pred, average="macro", zero_division=0)
+    return acc, macro_f1, y_test, y_pred
+
+
+def save_artifacts(
+    artifacts: dict[str, Any], model_dir: Path, metadata: dict[str, object]
+) -> None:
+    model_dir.mkdir(parents=True, exist_ok=True)
+    for name, obj in artifacts.items():
+        _dump(obj, model_dir / name)
+    with (model_dir / "metadata.json").open("w", encoding="utf-8") as f:
+        json.dump(metadata, f, ensure_ascii=False, indent=2)
+
+
+def seed_everything() -> None:
+    # augment_pattern uses the stdlib `random` module, so without this the
+    # augmented set (and therefore the trained model) differs on every run.
     random.seed(RANDOM_STATE)
     np.random.seed(RANDOM_STATE)
+
+
+def train(input_path: Path, model_dir: Path, kecamatan_path: Path) -> None:
+    seed_everything()
 
     print(f"Loading {input_path} ...")
     patterns, labels = _load_patterns(input_path)
@@ -159,62 +253,18 @@ def train(input_path: Path, model_dir: Path, kecamatan_path: Path) -> None:
     extractor = EntityExtractor(kecamatan_path)
     processor = TextProcessor()
 
-    # --- 0. Cross-validation for a trustworthy, split-independent estimate ---
     print("\nStratified 5-fold cross-validation (augmentation inside each fold):")
     cv_metrics = cross_validate(patterns, labels, extractor, processor, n_splits=5)
 
-    # --- 1. Split FIRST, on raw patterns, to prevent augmentation leakage ---
-    print("\nFinal model — single 80/20 hold-out:")
-    p_train, p_test, y_train_lbl, y_test_lbl = train_test_split(
-        patterns, labels,
-        test_size=0.2, random_state=RANDOM_STATE, stratify=labels,
-    )
-    print(f"  train={len(p_train)}  test={len(p_test)} (pre-augmentation)")
+    print("\nFinal model, single 80/20 hold-out:")
+    aug_patterns, aug_labels, p_test, y_test_lbl = split_and_augment(patterns, labels)
+    print(f"  train after augmentation: {len(aug_patterns)}  test: {len(p_test)}")
 
-    # --- 2. Augment TRAIN split only ---
-    aug_patterns, aug_labels = _augment(p_train, y_train_lbl)
-    print(f"  train after augmentation: {len(aug_patterns)}")
-
-    # --- 3. Runtime-parity preprocessing ---
-    X_train_text = [_preprocess(p, extractor, processor) for p in aug_patterns]
-    X_test_text = [_preprocess(p, extractor, processor) for p in p_test]
-
-    label_encoder = LabelEncoder()
-    label_encoder.fit(aug_labels + y_test_lbl)
-    y_train = label_encoder.transform(aug_labels)
-    y_test = label_encoder.transform(y_test_lbl)
-
-    # --- 4. Fit vectorizers on TRAIN only ---
-    tfidf_main = TfidfVectorizer(
-        max_features=2000, ngram_range=(1, 2), min_df=2, max_df=0.9,
-        token_pattern=r"\b\w+\b",
-    )
-    X_train_main = tfidf_main.fit_transform(X_train_text)
-    X_test_main = tfidf_main.transform(X_test_text)
-
-    tfidf_greeting = TfidfVectorizer(
-        max_features=500, ngram_range=(1, 2), min_df=1, max_df=0.9,
-        token_pattern=r"\b\w+\b",
-    )
-    X_train_greet = tfidf_greeting.fit_transform(X_train_text)
-
-    # --- 5. Train models ---
-    print("Training main SVM ...")
-    main_svm = SVC(kernel="linear", C=1.0, probability=True,
-                   class_weight="balanced", random_state=RANDOM_STATE)
-    main_svm.fit(X_train_main, y_train)
-
-    print("Training binary greeting detector ...")
-    greeting_codes = set(label_encoder.transform(sorted(GREETING_INTENTS)))
-    y_train_bin = np.array([1 if c in greeting_codes else 0 for c in y_train])
-    greeting_detector = SVC(kernel="linear", C=1.0, probability=True,
-                            class_weight="balanced", random_state=RANDOM_STATE)
-    greeting_detector.fit(X_train_greet, y_train_bin)
-
-    # --- 6. Evaluate on the untouched test split ---
-    y_pred = main_svm.predict(X_test_main)
-    acc = accuracy_score(y_test, y_pred)
-    macro_f1 = f1_score(y_test, y_pred, average="macro", zero_division=0)
+    print("Training main SVM + binary greeting detector ...")
+    artifacts = fit_models(aug_patterns, aug_labels, extractor, processor)
+    acc, macro_f1, y_test, y_pred = evaluate_svm(
+        artifacts, p_test, y_test_lbl, extractor, processor)
+    label_encoder = artifacts["label_encoder.pickle"]
     print("\n" + "=" * 60)
     print(f"Main SVM test accuracy : {acc * 100:.2f}%")
     print(f"Main SVM macro F1       : {macro_f1 * 100:.2f}%")
@@ -222,37 +272,43 @@ def train(input_path: Path, model_dir: Path, kecamatan_path: Path) -> None:
     print(classification_report(
         y_test, y_pred, target_names=label_encoder.classes_, zero_division=0))
 
-    # --- 7. Persist fully fitted artifacts ---
-    model_dir.mkdir(parents=True, exist_ok=True)
-    _dump(tfidf_main, model_dir / "tfidf_vectorizer.pickle")
-    _dump(tfidf_greeting, model_dir / "tfidf_greeting.pickle")
-    _dump(main_svm, model_dir / "svm_model.pkl")
-    _dump(greeting_detector, model_dir / "greeting_detector.pkl")
-    _dump(label_encoder, model_dir / "label_encoder.pickle")
+    save_artifacts(artifacts, model_dir,
+                   build_metadata(input_path, label_encoder,
+                                  len(patterns) - len(p_test), len(aug_patterns),
+                                  len(p_test), acc, macro_f1, cv_metrics))
+    print(f"\nArtifacts written to {model_dir}")
 
+
+def build_metadata(
+    input_path: Path,
+    label_encoder: LabelEncoder,
+    n_train_raw: int,
+    n_train_aug: int,
+    n_test: int,
+    acc: float,
+    macro_f1: float,
+    cv_metrics: dict[str, float],
+) -> dict[str, Any]:
     root = Path(__file__).resolve().parent.parent
     try:
-        dataset_label = str(input_path.resolve().relative_to(root))
+        dataset_label = str(input_path.resolve().relative_to(root)).replace("\\", "/")
     except ValueError:
         dataset_label = input_path.name
-    metadata = {
+    return {
         "trained_on": str(date.today()),
         "input_dataset": dataset_label,
         "sklearn_version": sklearn.__version__,
         "numpy_version": np.__version__,
         "classes": list(label_encoder.classes_),
         "n_classes": len(label_encoder.classes_),
-        "train_samples_pre_aug": len(p_train),
-        "train_samples_post_aug": len(aug_patterns),
-        "test_samples": len(p_test),
+        "train_samples_pre_aug": n_train_raw,
+        "train_samples_post_aug": n_train_aug,
+        "test_samples": n_test,
         "test_accuracy": round(float(acc), 4),
         "test_macro_f1": round(float(macro_f1), 4),
         **cv_metrics,
         "random_state": RANDOM_STATE,
     }
-    with (model_dir / "metadata.json").open("w", encoding="utf-8") as f:
-        json.dump(metadata, f, ensure_ascii=False, indent=2)
-    print(f"\nArtifacts written to {model_dir}")
 
 
 def _dump(obj: object, path: Path) -> None:
