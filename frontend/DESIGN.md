@@ -1,81 +1,44 @@
 # YOGA web: design
 
-**Job of the site:** a visitor types a question about places in Yogyakarta
-and gets a short ranked answer they can check on a map. The page has three
-parts, all leading to that chat:
+**Job of the site:** showcase Yogyakarta's 2,559-place tourism catalogue across five atmospheric full-bleed sections modeled after the ZUBOX editorial flow, while giving visitors instant access to YOGA Chatbot through **both** a floating bottom-right widget and a dedicated full-screen Chat + Catalogue Map workspace (`#/chat`).
 
-1. Hero: an illustration of Merapi, Tugu and the Sumbu Filosofi at dusk, with
-   the question box inside it. Asking scrolls to the chat.
-2. Chat and map (below).
-3. The five regencies: one row each, with its own illustration, the real
-   place count from `/api/meta`, and a button that asks YOGA about it.
+## Page Flow & Mood Shifts
 
-## Color
+1. **Hero (`#hero`):** Full-viewport twilight Sumbu Filosofi panorama (`hero-jogja.webp`) with subtle scroll parallax. Centered light geometric display heading in the open upper sky, split lead + action link directly below, leaving Merapi and Tugu Pal Putih unobscured.
+2. **About / Philosophical Axis (`#about`):** Atmospheric misty Menoreh backdrop (`kulon-progo.webp`), asymmetric 2-column split linking directly to the 2,559-point catalogue map.
+3. **Five Regencies (`#kabupaten`):** Deep forest matte (`#121A0E`) 3-slot interactive strip (`01` Sleman through `05` Kulon Progo). The active card expands in ocean teal (`#0B5872`) with an overlapping circular landscape vignette, real `/api/meta` place count, and direct ask action.
+4. **Destination Highlights (`#sorotan`):** Sunlit coastal cliff backdrop (`gunungkidul.webp`) with a floating white editorial card and an overlapping square artwork thumbnail breaking the top-left corner, stepping honestly through all five DIY regencies.
+5. **Trip Builder Search (`#search`):** High-key pale-ice section (`#F7F9FC`) anchored by a minimalist coral-red modern joglo illustration (`search-jogja.webp`) on the right and a four-row query builder on the left that opens live results on `#/chat`.
 
-| Token | Hex | Role | Why |
-| --- | --- | --- | --- |
-| kapur | `#f1f3f2` | page | cool lime-wash white; avoids the warm cream every generated site uses |
-| nila | `#22357a` | brand, user messages, links | indigo dye, used in Javanese lurik and batik |
-| tinta | `#172038` | text | nila darkened, so text and brand belong together |
-| andesit | `#5f6676` | secondary text | the grey of candi stone |
-| kunyit | `#e2a11b` | answers only | turmeric; the single accent marks "this is your answer", on the map and in the list |
-| atlas | `#e6e9f1` | map pane | nila tint that separates the map from the chat without a border |
+## Dual Chatbot Surfaces (Shared State)
 
-## Type
+- **Floating Bottom-Right Widget (`src/ChatWidget.jsx`):** Always reachable on the landing page without leaving your scroll position. Shows live server state, ranked `kunyit` results, inline place details, and a one-click jump to `Peta & Layar Penuh`.
+- **Dedicated Map + Chat Page (`src/ChatPage.jsx`, `#/chat`):** Full-height split workspace (conversation left, 2,559-dot `DiyMap` + Sumbu Filosofi dashed line right, 190 px map band on mobile) with `PlaceSheet` detail drawer.
 
-- **Young Serif** for the wordmark, place names and the detail title: places
-  are the content, so they get the voice.
-- **Schibsted Grotesk** for everything else: sturdy at 13 to 16 px on phones.
-- Sentence case everywhere. No uppercase labels, no eyebrows.
+## Color & Typography
 
-## Layout
+| Token | Hex | Role |
+| --- | --- | --- |
+| kapur | `#f1f3f2` | chat panel surface |
+| ice | `#f7f9fc` | search & footer ground |
+| forest-dark | `#121a0e` | regency showcase background |
+| teal-active | `#0b5872` | elevated active regency card |
+| navy-cta | `#1b2432` | search submit and chat launcher |
+| nila | `#22357a` | brand, user bubbles, map dots & links |
+| tinta | `#172038` | primary dark text |
+| andesit | `#5f6676` | secondary text |
+| kunyit | `#e2a11b` | strictly reserved for ranked answers and map markers |
+| atlas | `#e6e9f1` | map pane |
 
-```
-desktop (>= 960 px)                     phone
-+---------------------+---------------+ +-------------------+
-| YOGA  tagline   EN  |               | | YOGA  tagline  EN |
-+---------------------+   catalogue   | +-------------------+
-| bot text            |   map         | | map band (190 px) |
-|            user msg |   (2,559 dots,| +-------------------+
-| 1 Place     Rp5.000 |    axis line, | | conversation      |
-| 2 Place     Rp0     |    1..6 marks)| |                   |
-| [ ask ......... ^ ] |   [sheet]     | | [ ask ....... ^ ] |
-+---------------------+---------------+ +-------------------+
-```
-
-- Bot text has no bubble; the user's messages do. The two voices differ by
-  shape, not by two bubble colors.
-- Results are a numbered list because they are ranked, and the numbers match
-  the markers on the map.
-- The map zooms to the answers and scales its marks with the zoom so they keep
-  their size on screen.
-
-## The one memorable thing
-
-The map is the catalogue itself: one dot per place, from real coordinates. The
-dashed line is the Sumbu Filosofi (Merapi, Tugu, Kraton, Panggung Krapyak, the
-southern sea), the north-south axis the city was laid out on.
+- **Plus Jakarta Sans** (`300;400;500;600;700`) for display headlines, navigation, and editorial sections.
+- **Young Serif** for ranked place names and detail headings inside the chat and map.
+- Sentence case everywhere. No uppercase eyebrows, no emojis, no fake testimonials.
 
 ## Illustrations
 
-Drawn by hand as SVG in `src/Scenes.jsx`: no image files, no AI images, a few
-KB each. Shared pieces (ridge curves, Tugu, candi, joglo roof, pines, Merapi's
-plume) keep the six scenes in one style. Each scene has its own sky for a time
-of day (Sleman dusk, the city at night, Bantul sunset, Gunungkidul day, Kulon
-Progo morning mist). The hero's kunyit appears only on Tugu's finial; inside
-the interface, kunyit still means "your answer".
-
-## Motion
-
-- Hero entrance: heading, lead, then the question box, 700 ms, once.
-- Hero parallax: layers drift by depth as the hero scrolls away.
-- Answer markers land on the map when a reply arrives.
-
-All three follow a page load or the visitor's own action, and all are off
-under `prefers-reduced-motion`.
+Seven custom painterly digital landscape illustrations stored as optimized WebP assets in `public/art/` (< 105 KB each):
+`hero-jogja.webp` (1920x1072), `sleman.webp`, `kota-yogyakarta.webp`, `bantul.webp`, `gunungkidul.webp`, `kulon-progo.webp`, and `search-jogja.webp` (all 1200x670).
 
 ## States
 
-Checking, waking (Render cold start), connected, down, and send failed each
-have their own sentence that says what happened and what to do. No fake sample
-data when the API is down.
+Checking, waking (Render cold start), connected, down, and send failed each carry clear status messaging with zero fake sample data.

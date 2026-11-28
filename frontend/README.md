@@ -1,8 +1,6 @@
 # YOGA web
 
-The YOGA website: an illustrated hero with a question box, the chat with a map
-of the catalogue (a band above the chat on phones), and the five regencies. Design
-decisions are in [`DESIGN.md`](DESIGN.md).
+Five-section editorial Yogyakarta travel showcase paired with **YOGA Chatbot**, reachable via a floating bottom-right chat dock on the landing page or a dedicated full-screen Chat + 2,559-point Map workspace (`#/chat`). Design decisions live in [`DESIGN.md`](DESIGN.md).
 
 ## Run locally
 
@@ -21,33 +19,38 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-`VITE_API_URL` sets the API base (default `http://localhost:8000`, see
-`.env.example`). On Netlify, set it to the Render URL before building.
+`VITE_API_URL` sets the API base (default `http://localhost:8000`, see `.env.example`).
 
 ## What it calls
 
 | Call | Used for |
 | --- | --- |
 | `GET /api/health` | connection state and the catalogue size in the greeting |
-| `GET /api/points` | `[id, lat, lng]` for every place, drawn as the map |
+| `GET /api/points` | `[id, lat, lng]` for every place, drawn on `DiyMap` |
 | `GET /api/meta` | place count per regency |
 | `POST /api/chat` | reply text plus up to six ranked places |
 
-If `/api/health` does not answer within 3 s the page says the server is
-starting (Render's free tier sleeps); if it fails, the page says so and locks
-the input. There is no sample data.
+If `/api/health` does not answer within 3 s the UI reports that the server is starting (Render free tier cold start); if unreachable, input is disabled with zero fake sample data.
 
 ## Files
 
 ```
-src/main.jsx       mounts <App>
-src/App.jsx        page order, conversation, ranked results, composer
-src/Hero.jsx       illustrated hero with the question box and parallax
-src/Regions.jsx    the five regencies
-src/Scenes.jsx     hand-drawn SVG scenes
-src/DiyMap.jsx     catalogue map, Sumbu Filosofi line, answer markers
-src/PlaceSheet.jsx place details
-src/copy.js        all user-facing text, Indonesian and English
-src/api.js         fetch wrapper with timeouts
-src/styles.css     tokens and layout
+src/main.jsx              mounts <App>
+src/App.jsx               view routing (#/chat vs home), shared chat & map state
+src/TopNav.jsx            adaptive top navigation bar
+src/Hero.jsx              full-bleed hero with scroll parallax
+src/AboutSection.jsx      Philosophical Axis overview section
+src/Regions.jsx           dark interactive 5-regency carousel with elevated teal card
+src/HighlightsSection.jsx coastal highlight showcase with overlapping card art
+src/SearchSection.jsx     high-key trip builder submitting into #/chat
+src/ChatWidget.jsx        floating bottom-right chatbot dock
+src/ChatPage.jsx          dedicated full-screen chat + 2,559-point map workspace
+src/ChatFeed.jsx          shared conversation log, ranked ResultList, and composer
+src/Scenes.jsx            WebP artwork paths and responsive image helpers
+src/DiyMap.jsx            catalogue map, Sumbu Filosofi line, answer markers
+src/PlaceSheet.jsx        place details overlay
+src/copy.js               all user-facing text, Indonesian and English
+src/api.js                fetch wrapper with timeouts
+src/styles.css            tokens, section moods, responsive layout, chat dock
+public/art/               seven 16:9 WebP landscape illustrations (< 300 KB each)
 ```

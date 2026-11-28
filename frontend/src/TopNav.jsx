@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+
+export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) {
+  const [tone, setTone] = useState('top') // 'top' | 'dark' | 'light'
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const updateTone = () => {
+      const y = window.scrollY
+      const searchEl = document.getElementById('search')
+      const footEl = document.querySelector('.foot')
+      const navH = 68
+      const searchTop = searchEl ? searchEl.getBoundingClientRect().top : Infinity
+      const footTop = footEl ? footEl.getBoundingClientRect().top : Infinity
+      if (searchTop <= navH || footTop <= navH) {
+        setTone('light')
+      } else if (y > 40) {
+        setTone('dark')
+      } else {
+        setTone('top')
+      }
+    }
+    updateTone()
+    window.addEventListener('scroll', updateTone, { passive: true })
+    window.addEventListener('resize', updateTone, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateTone)
+      window.removeEventListener('resize', updateTone)
+    }
+  }, [])
+
+  const jump = (id) => {
+    setMenuOpen(false)
+    onScrollTo(id)
+  }
+
+  return (
+    <header className={`topnav is-${tone}`}>
+      <div className="topnav-inner">
+        <div className="topnav-left">
+          <a
+            href="#hero"
+            className="topnav-brand"
+            onClick={(e) => {
+              e.preventDefault()
+              jump('hero')
+            }}
+          >
+            YOGA
+          </a>
+          <nav className="topnav-links" aria-label={t.nav.discover}>
+            <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
+            <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
+            <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
+            <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
+            <button type="button" className="topnav-link-btn" onClick={() => { setMenuOpen(false); onOpenChatPage() }}>
+              {t.nav.chatPage}
+            </button>
+          </nav>
+        </div>
+
+        <div className="topnav-right">
+          <button
+            type="button"
+            className="topnav-icon"
+            aria-label={t.nav.searchLabel}
+            onClick={() => jump('search')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+          <button type="button" className="topnav-lang" onClick={onToggleLang}>
+            {t.langSwitch}
+          </button>
+          <button
+            type="button"
+            className="topnav-menu-btn"
+            aria-expanded={menuOpen}
+            aria-label={t.nav.menuLabel}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {menuOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div className="topnav-drawer">
+          <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
+          <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
+          <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
+          <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
+          <button type="button" onClick={() => { setMenuOpen(false); onOpenChatPage() }}>{t.nav.chatPage}</button>
+        </div>
+      )}
+    </header>
+  )
+}
