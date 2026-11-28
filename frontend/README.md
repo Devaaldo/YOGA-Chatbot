@@ -37,7 +37,8 @@ If `/api/health` does not answer within 3 s the UI reports that the server is st
 
 ```
 src/main.jsx              mounts <App>
-src/App.jsx               view routing (#/chat vs home), shared chat & map state, stats footer
+src/App.jsx               view routing (#/chat vs home), shared chat & map state, layout composition
+src/Footer.jsx            4-zone dark-slate editorial footer with live WIB clock, sitemap & stats
 src/TopNav.jsx            adaptive top navigation bar across light/dark sections
 src/Hero.jsx              full-bleed hero with parallax and floating pill quick-search
 src/PopularSection.jsx    four top-reviewed DIY destination cards + six category chips

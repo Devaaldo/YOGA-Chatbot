@@ -9,7 +9,7 @@
 3. **About / Philosophical Axis (`#about`):** Atmospheric misty Menoreh backdrop (`kulon-progo.webp`), asymmetric 2-column split linking directly to the 2,559-point map.
 4. **Five Regencies (`#kabupaten`):** Deep forest matte (`#121A0E`) 3-slot interactive strip (`01` Sleman through `05` Kulon Progo). Active card expands in ocean teal (`#0B5872`) with circular vignette, real `/api/meta` count, and ask action.
 5. **Destination Highlights (`#sorotan`):** Sunlit coastal backdrop (`gunungkidul.webp`) with floating white editorial card and overlapping square thumbnail across all five DIY regencies.
-6. **Trip Builder Search & Stats Footer (`#search`, `<footer>`):** High-key `#F7F9FC` section anchored by `search-jogja.webp` on the right and a 4-row query builder on the left, followed by a real 4-column catalogue stats strip (`2.559` places, `5` regencies, `12` NLU intents, `2` languages).
+6. **Trip Builder Search & Editorial Slate Footer (`#search`, `<footer>`):** High-key `#F7F9FC` section anchored by `search-jogja.webp` on the right and a 4-row query builder on the left, transitioning into a 4-zone dark-slate (`#131b26`) editorial footer (`src/Footer.jsx`): split destination CTA + 2x2 real catalogue metrics grid (`2.559` places, `5` regencies, `12` NLU intents, `2` languages), 4-column interactive sitemap with live Yogyakarta WIB clock and backend health indicator, oversized architectural `Yogyakarta` serif wordmark, and attributed utility bar clear of the bottom-right launcher.
 
 ## Dual Chatbot Surfaces (Shared State)
 

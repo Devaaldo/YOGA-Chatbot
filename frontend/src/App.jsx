@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { MotionConfig, motion } from 'motion/react'
+import { MotionConfig } from 'motion/react'
 import * as api from './api.js'
 import { COPY } from './copy.js'
-import { CountUp, EASE, VIEWPORT } from './motion.js'
 import TopNav from './TopNav.jsx'
 import Hero from './Hero.jsx'
 import PopularSection from './PopularSection.jsx'
@@ -10,6 +9,7 @@ import AboutSection from './AboutSection.jsx'
 import Regions from './Regions.jsx'
 import HighlightsSection from './HighlightsSection.jsx'
 import SearchSection from './SearchSection.jsx'
+import Footer from './Footer.jsx'
 import ChatWidget from './ChatWidget.jsx'
 import ChatPage from './ChatPage.jsx'
 
@@ -164,14 +164,6 @@ export default function App() {
   }, [])
   const toggleLang = () => setLang((l) => (l === 'id' ? 'en' : 'id'))
   const ready = server === 'up'
-  const locale = lang === 'id' ? 'id-ID' : 'en-US'
-
-  const statItems = [
-    { value: total || 2559, label: t.stats.places },
-    { value: 5, label: t.stats.regencies },
-    { value: 12, label: t.stats.intents },
-    { value: 2, label: t.stats.languages },
-  ]
 
   return (
     <MotionConfig reducedMotion="user">
@@ -226,32 +218,18 @@ export default function App() {
             <HighlightsSection t={t} onAsk={askInWidget} />
             <SearchSection t={t} lang={lang} onSearchSubmit={askInFullPage} />
           </main>
-          <footer className="foot">
-            <div className="stats-strip" aria-label={t.stats.places}>
-              {statItems.map((st, idx) => (
-                <motion.div
-                  key={st.label}
-                  className="stat-item"
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={VIEWPORT}
-                  transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE }}
-                >
-                  <strong><CountUp value={st.value} locale={locale} /></strong>
-                  <span>{st.label}</span>
-                </motion.div>
-              ))}
-            </div>
-            <div className="foot-inner">
-              <p>{t.footer.data}</p>
-              <p>
-                {t.footer.art}{' '}
-                <button type="button" className="foot-link" onClick={openChatPage}>{t.nav.chatPage}</button>{' '}
-                &middot;{' '}
-                <a href="https://github.com/Devaaldo/YOGA-Chatbot">{t.footer.code}</a>
-              </p>
-            </div>
-          </footer>
+          <Footer
+            t={t}
+            lang={lang}
+            server={server}
+            total={total}
+            counts={counts}
+            onOpenChatPage={openChatPage}
+            onStartChat={() => setChatOpen(true)}
+            onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+            onAsk={askInWidget}
+            onToggleLang={toggleLang}
+          />
           <ChatWidget
             open={chatOpen}
             onOpen={() => setChatOpen(true)}
