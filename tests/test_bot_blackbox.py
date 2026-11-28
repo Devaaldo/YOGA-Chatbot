@@ -67,6 +67,19 @@ class TestGreetings:
     def test_hai(self, pipeline: NLUPipeline) -> None:
         assert_intent(pipeline, "hai", "greeting")
 
+    def test_greeting_stage_picks_time_of_day(self, pipeline: NLUPipeline) -> None:
+        # The main SVM alone says "greeting"; the greeting stage (dead code
+        # until its 0/1 label check was fixed) narrows it to "malam".
+        assert_intent(pipeline, "nite yoga", "malam")
+
+    def test_short_search_is_not_a_greeting(self, pipeline: NLUPipeline) -> None:
+        # Guards the 0.85 threshold: at 0.7 this short query became "greeting".
+        assert_intent(pipeline, "cari air terjun", "cari_by_type")
+
+    def test_short_gibberish_is_fallback(self, pipeline: NLUPipeline) -> None:
+        # Out-of-vocabulary text must not ride the greeting detector's intercept.
+        assert_intent(pipeline, "asdfgh qwerty", "fallback")
+
     def test_selamat_pagi(self, pipeline: NLUPipeline) -> None:
         assert_intent(pipeline, "selamat pagi", "pagi")
 

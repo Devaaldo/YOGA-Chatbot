@@ -34,7 +34,7 @@ class Settings:
 
     # NLU thresholds
     greeting_confidence_threshold: float = float(
-        os.environ.get("GREETING_CONFIDENCE_THRESHOLD", "0.7")
+        os.environ.get("GREETING_CONFIDENCE_THRESHOLD", "0.85")
     )
     word_count_threshold: int = int(
         os.environ.get("WORD_COUNT_THRESHOLD", "3")
