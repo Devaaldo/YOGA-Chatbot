@@ -1,9 +1,33 @@
 // Every user-facing string, Indonesian first. Keys match cleanly across id and en.
+export const REGENCIES = ['Sleman', 'Kota Yogyakarta', 'Bantul', 'Gunungkidul', 'Kulon Progo']
+
+export function buildTripQuery({ regency = '', category = '', budget = '', duration = 'places', custom = '' }, lang = 'id') {
+  if (custom.trim()) return custom.trim()
+  if (lang === 'en') {
+    const area = regency ? `in ${regency}` : 'in Yogyakarta'
+    if (duration !== 'places') {
+      const cat = category ? ` ${category}` : ''
+      return `${duration}${cat} ${area}`
+    }
+    return [budget, category || 'places', area].filter(Boolean).join(' ')
+  }
+  const area = regency ? `di ${regency}` : 'di Yogyakarta'
+  if (duration !== 'places') {
+    const cat = category ? ` ${category}` : ' wisata'
+    const bud = budget ? ` ${budget}` : ''
+    return `Rencana ${duration}${cat}${bud} ${area}`
+  }
+  const head = category ? category[0].toUpperCase() + category.slice(1) : 'Wisata'
+  const bud = budget ? ` ${budget}` : ''
+  return `${head}${bud} ${area}`
+}
+
 export const COPY = {
   id: {
     tagline: 'Asisten wisata Yogyakarta',
     nav: {
       discover: 'Jelajahi',
+      popular: 'Populer',
       about: 'Sumbu Filosofi',
       regencies: 'Lima Wilayah',
       highlights: 'Sorotan',
@@ -17,6 +41,23 @@ export const COPY = {
       lead: (n) =>
         `Tanya YOGA pakai bahasa sehari-hari. Jawaban langsung dicari dari ${n ? n.toLocaleString('id-ID') + ' ' : '2.559 '}tempat di DIY beserta harga tiket dan koordinatnya.`,
       cta: 'Mulai bertanya',
+      pillRegency: 'Mau ke mana?',
+      pillCategory: 'Jenis wisata',
+      pillBudget: 'Anggaran',
+      pillSubmit: 'Cari',
+    },
+    popular: {
+      title: 'Destinasi populer',
+      lead: 'Empat tempat dengan ulasan terbanyak di katalog YOGA, dari utara hingga pesisir selatan.',
+      viewAll: 'Lihat semua di peta',
+      categories: [
+        { id: 'beach', label: 'Pantai', query: 'Pantai di Yogyakarta' },
+        { id: 'temple', label: 'Candi', query: 'Candi di Sleman' },
+        { id: 'nature', label: 'Wisata alam', query: 'Wisata alam di Yogyakarta' },
+        { id: 'museum', label: 'Museum', query: 'Museum di Kota Yogyakarta' },
+        { id: 'hills', label: 'Bukit', query: 'Bukit di Kulon Progo' },
+        { id: 'culinary', label: 'Kuliner', query: 'Kuliner di Yogyakarta' },
+      ],
     },
     about: {
       label: 'Sumbu Filosofi',
@@ -130,6 +171,12 @@ export const COPY = {
       customPlaceholder: 'Opsional: mis. air terjun sepi di Kulon Progo',
       submit: 'Tanya YOGA sekarang',
     },
+    stats: {
+      places: 'Tempat di katalog',
+      regencies: 'Kabupaten & kota DIY',
+      intents: 'Intent NLU terlatih',
+      languages: 'Bahasa (ID & EN)',
+    },
     scenes: {
       hero: 'Ilustrasi lanskap Yogyakarta sepanjang Sumbu Filosofi dengan Gunung Merapi dan Tugu Pal Putih saat senja',
       Sleman: 'Ilustrasi Candi Prambanan di Sleman dengan siluet Gunung Merapi dan hutan pinus Kaliurang',
@@ -193,6 +240,7 @@ export const COPY = {
     tagline: 'Yogyakarta travel assistant',
     nav: {
       discover: 'Discover',
+      popular: 'Popular',
       about: 'Philosophical Axis',
       regencies: 'Regencies',
       highlights: 'Highlights',
@@ -206,6 +254,23 @@ export const COPY = {
       lead: (n) =>
         `Ask YOGA in plain words. Answers are pulled live from ${n ? n.toLocaleString('en-US') + ' ' : '2,559 '}places across Yogyakarta with ticket prices and coordinates.`,
       cta: 'Start asking',
+      pillRegency: 'Where to?',
+      pillCategory: 'Experience',
+      pillBudget: 'Budget',
+      pillSubmit: 'Search',
+    },
+    popular: {
+      title: 'Popular destinations',
+      lead: 'Four of the most reviewed destinations in the YOGA catalogue across the province.',
+      viewAll: 'View all on map',
+      categories: [
+        { id: 'beach', label: 'Beach', query: 'Beaches in Yogyakarta' },
+        { id: 'temple', label: 'Temple', query: 'Temples in Sleman' },
+        { id: 'nature', label: 'Nature', query: 'Nature spots in Yogyakarta' },
+        { id: 'museum', label: 'Museum', query: 'Museums in Kota Yogyakarta' },
+        { id: 'hills', label: 'Hills', query: 'Hilltops (bukit) in Kulon Progo' },
+        { id: 'culinary', label: 'Culinary', query: 'Culinary in Yogyakarta' },
+      ],
     },
     about: {
       label: 'Philosophical Axis',
@@ -318,6 +383,12 @@ export const COPY = {
       customLabel: 'Or ask freely',
       customPlaceholder: 'Optional: e.g. quiet waterfalls in Kulon Progo',
       submit: 'Search adventure',
+    },
+    stats: {
+      places: 'Places catalogued',
+      regencies: 'Regencies & city',
+      intents: 'Trained NLU intents',
+      languages: 'Languages (ID & EN)',
     },
     scenes: {
       hero: 'Editorial illustration of Yogyakarta along the Philosophical Axis with Mount Merapi and Tugu Pal Putih at dusk',

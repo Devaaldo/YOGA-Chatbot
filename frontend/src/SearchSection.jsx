@@ -1,29 +1,6 @@
 import { useState } from 'react'
+import { REGENCIES, buildTripQuery } from './copy.js'
 import { ART_PATHS } from './Scenes.jsx'
-
-const REGENCIES = ['Sleman', 'Kota Yogyakarta', 'Bantul', 'Gunungkidul', 'Kulon Progo']
-
-function buildQuery({ regency, category, budget, duration, custom }, lang) {
-  if (custom.trim()) return custom.trim()
-  if (lang === 'en') {
-    const area = regency ? `in ${regency}` : 'in Yogyakarta'
-    if (duration !== 'places') {
-      const cat = category ? ` ${category}` : ''
-      return `${duration}${cat} ${area}`
-    }
-    const parts = [budget, category || 'places', area].filter(Boolean)
-    return parts.join(' ')
-  }
-  const area = regency ? `di ${regency}` : 'di Yogyakarta'
-  if (duration !== 'places') {
-    const cat = category ? ` ${category}` : ' wisata'
-    const bud = budget ? ` ${budget}` : ''
-    return `Rencana ${duration}${cat}${bud} ${area}`
-  }
-  const head = category ? category[0].toUpperCase() + category.slice(1) : 'Wisata'
-  const bud = budget ? ` ${budget}` : ''
-  return `${head}${bud} ${area}`
-}
 
 export default function SearchSection({ t, lang, onSearchSubmit }) {
   const [regency, setRegency] = useState('')
@@ -59,8 +36,7 @@ export default function SearchSection({ t, lang, onSearchSubmit }) {
           className="search-form"
           onSubmit={(e) => {
             e.preventDefault()
-            const q = buildQuery({ regency, category, budget, duration, custom }, lang)
-            onSearchSubmit(q)
+            onSearchSubmit(buildTripQuery({ regency, category, budget, duration, custom }, lang))
           }}
         >
           <div className="field">

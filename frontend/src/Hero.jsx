@@ -1,8 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { REGENCIES, buildTripQuery } from './copy.js'
 import { HeroScene } from './Scenes.jsx'
 
-export default function Hero({ t, total, onStartChat }) {
+export default function Hero({ t, lang, total, onStartChat, onHeroSearch }) {
   const sceneRef = useRef(null)
+  const [regency, setRegency] = useState('')
+  const [category, setCategory] = useState('')
+  const [budget, setBudget] = useState('')
 
   // Gentle scroll parallax matching the ZUBOX hero backdrop drift.
   useEffect(() => {
@@ -38,6 +42,47 @@ export default function Hero({ t, total, onStartChat }) {
           </button>
         </div>
       </div>
+
+      <form
+        className="hero-pill-bar"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onHeroSearch(buildTripQuery({ regency, category, budget }, lang))
+        }}
+      >
+        <div className="pill-field">
+          <label htmlFor="hp-regency">{t.hero.pillRegency}</label>
+          <select id="hp-regency" value={regency} onChange={(e) => setRegency(e.target.value)}>
+            <option value="">{t.search.regencyAll}</option>
+            {REGENCIES.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+        </div>
+        <div className="pill-field">
+          <label htmlFor="hp-category">{t.hero.pillCategory}</label>
+          <select id="hp-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+            {t.search.categories.map((c) => (
+              <option key={c.value || 'all'} value={c.value}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="pill-field">
+          <label htmlFor="hp-budget">{t.hero.pillBudget}</label>
+          <select id="hp-budget" value={budget} onChange={(e) => setBudget(e.target.value)}>
+            {t.search.budgets.map((b) => (
+              <option key={b.value || 'all'} value={b.value}>{b.label}</option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" className="pill-submit">
+          <span>{t.hero.pillSubmit}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+      </form>
     </section>
   )
 }

@@ -5,14 +5,18 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
+    const isOver = (el, navH) => {
+      if (!el) return false
+      const r = el.getBoundingClientRect()
+      return r.top <= navH && r.bottom > 10
+    }
     const updateTone = () => {
       const y = window.scrollY
-      const searchEl = document.getElementById('search')
-      const footEl = document.querySelector('.foot')
       const navH = 68
-      const searchTop = searchEl ? searchEl.getBoundingClientRect().top : Infinity
-      const footTop = footEl ? footEl.getBoundingClientRect().top : Infinity
-      if (searchTop <= navH || footTop <= navH) {
+      const pop = document.getElementById('populer')
+      const search = document.getElementById('search')
+      const foot = document.querySelector('.foot')
+      if (isOver(pop, navH) || isOver(search, navH) || isOver(foot, navH)) {
         setTone('light')
       } else if (y > 40) {
         setTone('dark')
@@ -50,6 +54,7 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
           </a>
           <nav className="topnav-links" aria-label={t.nav.discover}>
             <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
+            <a href="#populer" onClick={(e) => { e.preventDefault(); jump('populer') }}>{t.nav.popular}</a>
             <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
             <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
             <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>
@@ -91,6 +96,7 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
       {menuOpen && (
         <div className="topnav-drawer">
           <a href="#hero" onClick={(e) => { e.preventDefault(); jump('hero') }}>{t.nav.discover}</a>
+          <a href="#populer" onClick={(e) => { e.preventDefault(); jump('populer') }}>{t.nav.popular}</a>
           <a href="#about" onClick={(e) => { e.preventDefault(); jump('about') }}>{t.nav.about}</a>
           <a href="#kabupaten" onClick={(e) => { e.preventDefault(); jump('kabupaten') }}>{t.nav.regencies}</a>
           <a href="#sorotan" onClick={(e) => { e.preventDefault(); jump('sorotan') }}>{t.nav.highlights}</a>

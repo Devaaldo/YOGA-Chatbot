@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from './api.js'
 import { COPY } from './copy.js'
 import TopNav from './TopNav.jsx'
 import Hero from './Hero.jsx'
+import PopularSection from './PopularSection.jsx'
 import AboutSection from './AboutSection.jsx'
 import Regions from './Regions.jsx'
 import HighlightsSection from './HighlightsSection.jsx'
@@ -14,6 +15,33 @@ function readViewFromHash() {
   return window.location.hash === '#/chat' ? 'chat' : 'home'
 }
 
+// Keep the 4 landing spotlight cards strictly inside DIY (skip known Central Java border entries).
+const BORDER_OUTLIERS = /\b(borobudur|mendut|pawon|ngawen|sewu|plaosan)\b/i
+
+function pickPopularPlaces(items) {
+  const diy = items.filter((p) => !BORDER_OUTLIERS.test(p.name))
+  const highVoted = diy.filter((p) => p.hasRating && (p.votes || 0) >= 300)
+  const pool = (highVoted.length >= 4 ? highVoted : diy.filter((p) => p.hasRating))
+    .slice()
+    .sort((a, b) => (b.votes || 0) - (a.votes || 0) || (b.rating || 0) - (a.rating || 0))
+  const chosen = []
+  const seenRegencies = new Set()
+  for (const p of pool) {
+    if (!seenRegencies.has(p.regency)) {
+      chosen.push(p)
+      seenRegencies.add(p.regency)
+      if (chosen.length === 4) return chosen
+    }
+  }
+  for (const p of pool) {
+    if (!chosen.some((c) => c.id === p.id)) {
+      chosen.push(p)
+      if (chosen.length === 4) break
+    }
+  }
+  return chosen
+}
+
 export default function App() {
   const [view, setView] = useState(readViewFromHash)
   const [chatOpen, setChatOpen] = useState(false)
@@ -22,6 +50,7 @@ export default function App() {
   const [total, setTotal] = useState(null)
   const [pts, setPts] = useState([])
   const [counts, setCounts] = useState({})
+  const [catalogSample, setCatalogSample] = useState([])
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
@@ -36,6 +65,7 @@ export default function App() {
         setTotal(h.places)
         setServer('up')
         api.meta().then((m) => setCounts(Object.fromEntries(m.regencies.map((r) => [r.name, r.count])))).catch(() => {})
+        api.places(160).then((r) => setCatalogSample(r.items || [])).catch(() => {})
         return api.points().then((r) => setPts(r.points))
       })
       .catch(() => setServer('down'))
@@ -109,11 +139,25 @@ export default function App() {
     [openChatPage, send],
   )
 
+  const openPlaceOnMap = useCallback(
+    (place) => {
+      setSelected(place)
+      openChatPage()
+    },
+    [openChatPage],
+  )
+
+  const popularPlaces = useMemo(() => pickPopularPlaces(catalogSample), [catalogSample])
   const lastResults = [...messages].reverse().find((m) => m.places?.length)?.places || []
-  const results = lastResults.map((place, i) => ({ place, rank: i + 1 }))
+  const visiblePlaces =
+    selected && !lastResults.some((p) => p.id === selected.id)
+      ? [selected, ...lastResults.slice(0, 5)]
+      : lastResults
+  const results = visiblePlaces.map((place, i) => ({ place, rank: i + 1 }))
   const closeSheet = useCallback(() => setSelected(null), [])
   const toggleLang = () => setLang((l) => (l === 'id' ? 'en' : 'id'))
   const ready = server === 'up'
+  const locale = lang === 'id' ? 'id-ID' : 'en-US'
 
   if (view === 'chat') {
     return (
@@ -148,13 +192,46 @@ export default function App() {
         onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
       />
       <main>
-        <Hero t={t} total={total} onStartChat={() => setChatOpen(true)} />
+        <Hero
+          t={t}
+          lang={lang}
+          total={total}
+          onStartChat={() => setChatOpen(true)}
+          onHeroSearch={askInFullPage}
+        />
+        <PopularSection
+          t={t}
+          lang={lang}
+          server={server}
+          places={popularPlaces}
+          onSelectPopular={openPlaceOnMap}
+          onAskCategory={askInWidget}
+          onOpenChatPage={openChatPage}
+        />
         <AboutSection t={t} total={total} onOpenChatPage={openChatPage} />
         <Regions t={t} counts={counts} lang={lang} onAsk={askInWidget} />
         <HighlightsSection t={t} onAsk={askInWidget} />
         <SearchSection t={t} lang={lang} onSearchSubmit={askInFullPage} />
       </main>
       <footer className="foot">
+        <div className="stats-strip" aria-label={t.stats.places}>
+          <div className="stat-item">
+            <strong>{(total || 2559).toLocaleString(locale)}</strong>
+            <span>{t.stats.places}</span>
+          </div>
+          <div className="stat-item">
+            <strong>5</strong>
+            <span>{t.stats.regencies}</span>
+          </div>
+          <div className="stat-item">
+            <strong>12</strong>
+            <span>{t.stats.intents}</span>
+          </div>
+          <div className="stat-item">
+            <strong>2</strong>
+            <span>{t.stats.languages}</span>
+          </div>
+        </div>
         <div className="foot-inner">
           <p>{t.footer.data}</p>
           <p>

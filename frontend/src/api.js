@@ -21,4 +21,5 @@ async function request(path, { body, timeoutMs = 20000 } = {}) {
 export const health = () => request('/api/health', { timeoutMs: 75000 })
 export const points = () => request('/api/points')
 export const meta = () => request('/api/meta')
+export const places = (limit = 160) => request(`/api/places?limit=${limit}&sort=rating`)
 export const chat = (message, lang) => request('/api/chat', { body: { message, lang } })
