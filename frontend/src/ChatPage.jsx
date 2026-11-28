@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChatFeed from './ChatFeed.jsx'
 import DiyMap from './DiyMap.jsx'
 import PlaceSheet from './PlaceSheet.jsx'
@@ -16,12 +16,14 @@ export default function ChatPage({
   selected,
   onSelect,
   onCloseSheet,
+  onClearChat,
   onSend,
   draft,
   onDraftChange,
   onToggleLang,
   onBackHome,
 }) {
+  const [mobileTab, setMobileTab] = useState('chat')
   const logRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -33,23 +35,69 @@ export default function ChatPage({
     inputRef.current?.focus({ preventScroll: true })
   }, [])
 
+  const handleSelectPlace = (place) => {
+    onSelect(place)
+    if (window.innerWidth < 960) {
+      setMobileTab('map')
+    }
+  }
+
   return (
-    <section className="app" aria-label={t.nav.chatPage}>
-      <header className="top">
-        <div className="brand">
+    <section className={`app tab-${mobileTab}`} aria-label={t.nav.chatPage}>
+      <header className="chatpage-top">
+        <div className="chatpage-left">
           <button type="button" className="back-home" onClick={onBackHome} aria-label={t.nav.homeLabel}>
             &larr; {t.chat.backHome}
           </button>
-          <span className="wordmark">YOGA</span>
-          <span className="tagline">{t.tagline}</span>
+          <span className="chatpage-brand">YOGA</span>
+          <span className="chatpage-status">
+            <span className={`fab-status is-${server}`} aria-hidden="true" />
+            <span>{ready ? t.chat.ready(total) : t.server[server]}</span>
+          </span>
         </div>
-        <button type="button" className="lang" onClick={onToggleLang} lang={lang === 'id' ? 'en' : 'id'}>
-          {t.langSwitch}
-        </button>
+
+        <div className="chatpage-right">
+          {messages.length > 0 && (
+            <button type="button" className="chatpage-action" onClick={onClearChat}>
+              {t.chat.newChat}
+            </button>
+          )}
+          <button
+            type="button"
+            className="chatpage-lang"
+            onClick={onToggleLang}
+            lang={lang === 'id' ? 'en' : 'id'}
+          >
+            {t.langSwitch}
+          </button>
+        </div>
       </header>
+
+      <div className="chatpage-tabs" role="tablist" aria-label={t.nav.chatPage}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'chat'}
+          className={`chatpage-tab${mobileTab === 'chat' ? ' is-active' : ''}`}
+          onClick={() => setMobileTab('chat')}
+        >
+          {t.chat.tabChat}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'map'}
+          className={`chatpage-tab${mobileTab === 'map' ? ' is-active' : ''}`}
+          onClick={() => setMobileTab('map')}
+        >
+          {t.chat.tabMap}
+          {results.length > 0 ? ` (${results.length})` : ''}
+        </button>
+      </div>
 
       <main className="conversation">
         <ChatFeed
+          variant="page"
           t={t}
           lang={lang}
           server={server}
@@ -58,7 +106,7 @@ export default function ChatPage({
           messages={messages}
           pending={pending}
           selectedId={selected?.id}
-          onSelect={onSelect}
+          onSelect={handleSelectPlace}
           onSend={onSend}
           draft={draft}
           onDraftChange={onDraftChange}
@@ -69,11 +117,15 @@ export default function ChatPage({
       </main>
 
       <aside className="atlas" aria-label={t.mapTitle}>
-        <div className="atlas-map">
-          <DiyMap pts={pts} results={results} selectedId={selected?.id} onSelect={onSelect} t={t} />
-        </div>
-        <p className="atlas-note">{t.mapNote}</p>
-        {selected && <PlaceSheet place={selected} t={t} onClose={onCloseSheet} />}
+        <DiyMap
+          pts={pts}
+          results={results}
+          selectedId={selected?.id}
+          total={total}
+          onSelect={onSelect}
+          t={t}
+        />
+        {selected && <PlaceSheet place={selected} lang={lang} t={t} onClose={onCloseSheet} />}
       </aside>
     </section>
   )

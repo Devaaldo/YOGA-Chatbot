@@ -1,9 +1,10 @@
-import { fmtDec, priceLabel } from './copy.js'
+import { REGENCIES, fmtDec, priceLabel } from './copy.js'
+import { ART_PATHS } from './Scenes.jsx'
 
-export function ResultList({ places, t, lang, selectedId, onSelect }) {
+export function ResultList({ places, t, lang, selectedId, onSelect, showThumb = false }) {
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
   return (
-    <ol className="results">
+    <ol className={`results${showThumb ? ' is-page' : ''}`}>
       {places.map((p, i) => (
         <li key={p.id}>
           <button
@@ -12,6 +13,16 @@ export function ResultList({ places, t, lang, selectedId, onSelect }) {
             onClick={() => onSelect(p)}
           >
             <span className="result-rank" aria-hidden="true">{i + 1}</span>
+            {showThumb && (
+              <img
+                src={ART_PATHS[p.regency] || ART_PATHS.hero}
+                alt=""
+                width="44"
+                height="44"
+                loading="lazy"
+                className="result-thumb"
+              />
+            )}
             <span className="result-main">
               <span className="result-name">{p.name}</span>
               <span className="result-kind">{t.placeIn(p.tag, p.regency)}</span>
@@ -28,6 +39,7 @@ export function ResultList({ places, t, lang, selectedId, onSelect }) {
 }
 
 export default function ChatFeed({
+  variant = 'dock',
   t,
   lang,
   server,
@@ -44,24 +56,63 @@ export default function ChatFeed({
   inputRef,
   inputId,
 }) {
+  const isPage = variant === 'page'
+
   return (
     <>
-      <div className="log" ref={logRef} aria-live="polite">
-        <div className="msg bot intro">
-          <p>{t.intro(total)}</p>
-          {ready && !messages.length && (
-            <div className="examples">
-              <p className="examples-title">{t.tryAsking}</p>
-              <ul>
-                {t.examples.map((e) => (
-                  <li key={e}>
-                    <button type="button" onClick={() => onSend(e)}>{e}</button>
-                  </li>
-                ))}
-              </ul>
+      <div className={`log${isPage ? ' is-page' : ''}`} ref={logRef} aria-live="polite">
+        {isPage && !messages.length ? (
+          <div className="welcome-card">
+            <div className="welcome-banner">
+              <img src={ART_PATHS.hero} alt="" className="welcome-banner-img" />
+              <div className="welcome-banner-copy">
+                <h1>{t.chat.emptyTitle}</h1>
+                <p>{t.intro(total)}</p>
+              </div>
             </div>
-          )}
-        </div>
+            {ready && (
+              <div className="welcome-body">
+                <p className="welcome-sub">{t.chat.emptySub}</p>
+                <div className="prompt-grid">
+                  {t.examples.map((e) => (
+                    <button key={e} type="button" className="prompt-card" onClick={() => onSend(e)}>
+                      <span>{e}</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="regency-quick">
+                  {REGENCIES.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      className="regency-pill"
+                      onClick={() => onSend(t.regions.items[r].question)}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="msg bot intro">
+            <p>{t.intro(total)}</p>
+            {ready && !messages.length && (
+              <div className="examples">
+                <p className="examples-title">{t.tryAsking}</p>
+                <ul>
+                  {t.examples.map((e) => (
+                    <li key={e}>
+                      <button type="button" onClick={() => onSend(e)}>{e}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
 
         {server !== 'up' && (
           <p className={`status status-${server}`} role="status">{t.server[server]}</p>
@@ -80,6 +131,7 @@ export default function ChatFeed({
                   lang={lang}
                   selectedId={selectedId}
                   onSelect={onSelect}
+                  showThumb={isPage}
                 />
               )}
             </div>
@@ -89,7 +141,7 @@ export default function ChatFeed({
       </div>
 
       <form
-        className="composer"
+        className={`composer${isPage ? ' is-page' : ''}`}
         onSubmit={(e) => {
           e.preventDefault()
           onSend(draft)

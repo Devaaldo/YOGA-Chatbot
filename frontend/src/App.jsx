@@ -155,6 +155,11 @@ export default function App() {
       : lastResults
   const results = visiblePlaces.map((place, i) => ({ place, rank: i + 1 }))
   const closeSheet = useCallback(() => setSelected(null), [])
+  const clearChat = useCallback(() => {
+    setMessages([])
+    setSelected(null)
+    setDraft('')
+  }, [])
   const toggleLang = () => setLang((l) => (l === 'id' ? 'en' : 'id'))
   const ready = server === 'up'
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
@@ -174,6 +179,7 @@ export default function App() {
         selected={selected}
         onSelect={setSelected}
         onCloseSheet={closeSheet}
+        onClearChat={clearChat}
         onSend={send}
         draft={draft}
         onDraftChange={setDraft}

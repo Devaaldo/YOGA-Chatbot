@@ -193,6 +193,16 @@ export const COPY = {
       backHome: 'Beranda',
       minimize: 'Tutup obrolan',
       ready: (n) => `${n ? n.toLocaleString('id-ID') : '2.559'} tempat siap dicari`,
+      newChat: 'Obrolan baru',
+      emptyTitle: 'Mau ke mana di Jogja hari ini?',
+      emptySub: 'Pilih contoh pertanyaan, pilih wilayah DIY, atau ketik langsung kebutuhan perjalananmu.',
+      resetMap: 'Reset peta',
+      mapBadge: (n, resCount) =>
+        resCount
+          ? `${resCount} hasil di peta`
+          : `${n ? n.toLocaleString('id-ID') : '2.559'} titik \u00b7 Sumbu Filosofi`,
+      tabChat: 'Obrolan',
+      tabMap: 'Peta',
     },
     footer: {
       data: 'Data: dataset wisata Indonesia dari Kaggle, dilengkapi Geoapify. 2.559 tempat setelah lokasi kembar digabung.',
@@ -406,6 +416,16 @@ export const COPY = {
       backHome: 'Back to Home',
       minimize: 'Close chat',
       ready: (n) => `${n ? n.toLocaleString('en-US') : '2,559'} places ready`,
+      newChat: 'New chat',
+      emptyTitle: 'Where to in Jogja today?',
+      emptySub: 'Pick a prompt below, choose a regency, or type your own travel question.',
+      resetMap: 'Reset view',
+      mapBadge: (n, resCount) =>
+        resCount
+          ? `${resCount} results on map`
+          : `${n ? n.toLocaleString('en-US') : '2,559'} places \u00b7 Philosophical Axis`,
+      tabChat: 'Chat',
+      tabMap: 'Map',
     },
     footer: {
       data: 'Data: an Indonesian tourism dataset from Kaggle, enriched with Geoapify. 2,559 places after merging duplicate locations.',

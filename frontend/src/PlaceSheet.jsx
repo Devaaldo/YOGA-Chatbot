@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { priceLabel, rupiah } from './copy.js'
+import { fmtDec, priceLabel, rupiah } from './copy.js'
+import { ART_PATHS } from './Scenes.jsx'
 
-export default function PlaceSheet({ place, t, onClose }) {
+export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
   const closeRef = useRef(null)
+  const locale = lang === 'id' ? 'id-ID' : 'en-US'
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -24,26 +26,47 @@ export default function PlaceSheet({ place, t, onClose }) {
 
   return (
     <section className="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title">
-      <header className="sheet-head">
-        <div>
+      <div className="sheet-banner">
+        <img
+          src={ART_PATHS[place.regency] || ART_PATHS.hero}
+          alt=""
+          className="sheet-banner-img"
+        />
+        {place.hasRating && (
+          <span className="sheet-rating-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9L12 3Z" />
+            </svg>
+            <span>{fmtDec(place.rating, locale)}</span>
+          </span>
+        )}
+        <button ref={closeRef} type="button" className="sheet-close" onClick={onClose} aria-label={d.close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+        <div className="sheet-banner-title">
           <h2 id="sheet-title">{place.name}</h2>
           <p className="sheet-kind">{t.placeIn(place.tag, place.regency)}</p>
         </div>
-        <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label={d.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-        </button>
-      </header>
-      <p className="sheet-desc">{place.description || d.noDescription}</p>
-      <dl className="sheet-facts">
-        {rows.map(([k, v]) => (
-          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-        ))}
-      </dl>
-      {place.lat && place.lng ? (
-        <a className="sheet-maps" href={`https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`} target="_blank" rel="noreferrer">
-          {d.maps}
-        </a>
-      ) : null}
+      </div>
+
+      <div className="sheet-body">
+        <p className="sheet-desc">{place.description || d.noDescription}</p>
+        <dl className="sheet-facts">
+          {rows.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+        {place.lat && place.lng ? (
+          <a
+            className="sheet-maps-btn"
+            href={`https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {d.maps} &rarr;
+          </a>
+        ) : null}
+      </div>
     </section>
   )
 }
