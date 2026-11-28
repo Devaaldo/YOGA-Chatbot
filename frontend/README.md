@@ -1,63 +1,53 @@
-# YOGA: frontend (React + Vite)
+# YOGA web
 
-Bilingual Yogyakarta tourism site for YOGA (YOgyakarta Guide Assistant), with the chatbot embedded. It calls the real NLU
-model and the de-duplicated catalogue through the backend API
-(`../api/server.py`).
+The YOGA website: an illustrated hero with a question box, the chat with a map
+of the catalogue (a band above the chat on phones), and the five regencies. Design
+decisions are in [`DESIGN.md`](DESIGN.md).
 
-## Prasyarat
+## Run locally
 
-- **Node.js** 18+ (`node -v`). If `node`/`npm` is not recognised, open a new
-  terminal after installing Node.
-- **Python** plus the backend dependencies. From the repository root:
-  `pip install -r requirements.txt -r requirements-api.txt`.
+Backend, from the repository root:
 
-## Menjalankan (2 terminal)
-
-**Terminal 1: backend API (model NLU + data), from the repository root:**
-
-```bash
-set PYTHONPATH=src           # PowerShell: $env:PYTHONPATH="src"
+```powershell
+$env:PYTHONPATH="src"
 python -m uvicorn api.server:app --port 8000
 ```
 
-**Terminal 2: frontend:**
+Frontend:
 
-```bash
+```powershell
 cd frontend
-npm install      # sekali saja
-npm run dev
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-Open **http://localhost:5173**. The chat calls the model on `:8000`. If the API
-is unreachable the site keeps its curated sample and labels itself as running in
-sample mode in the footer.
+`VITE_API_URL` sets the API base (default `http://localhost:8000`, see
+`.env.example`). On Netlify, set it to the Render URL before building.
 
-## Konfigurasi
+## What it calls
 
-- API URL comes from `VITE_API_URL` (see `.env.example`); default
-  `http://localhost:8000`. For production, set it to the deployed API URL at
-  build time.
+| Call | Used for |
+| --- | --- |
+| `GET /api/health` | connection state and the catalogue size in the greeting |
+| `GET /api/points` | `[id, lat, lng]` for every place, drawn as the map |
+| `GET /api/meta` | place count per regency |
+| `POST /api/chat` | reply text plus up to six ranked places |
 
-## Build untuk produksi / deploy
+If `/api/health` does not answer within 3 s the page says the server is
+starting (Render's free tier sleeps); if it fails, the page says so and locks
+the input. There is no sample data.
 
-```bash
-npm run build      # output ke dist/
-```
-
-- `dist/` is a static site, so Netlify, Cloudflare Pages or GitHub Pages all work.
-- The backend needs its own always-on Python host, and `VITE_API_URL` must point
-  at it during the build.
-
-## Arsitektur singkat
+## Files
 
 ```
-React (Vite)  ──POST /api/chat──►  FastAPI (api/server.py)
-   chat.jsx                          └─ NLUPipeline (SVM) + ActionHandler
-   Explore   ──GET /api/places──►       └─ KnowledgeBase (2,559 tempat unik)
-             ──GET /api/meta────►         category & regency counts
+src/main.jsx       mounts <App>
+src/App.jsx        page order, conversation, ranked results, composer
+src/Hero.jsx       illustrated hero with the question box and parallax
+src/Regions.jsx    the five regencies
+src/Scenes.jsx     hand-drawn SVG scenes
+src/DiyMap.jsx     catalogue map, Sumbu Filosofi line, answer markers
+src/PlaceSheet.jsx place details
+src/copy.js        all user-facing text, Indonesian and English
+src/api.js         fetch wrapper with timeouts
+src/styles.css     tokens and layout
 ```
-
-The UI kit is authored as global modules (`window.JJ*`, `window.JJUI`,
-`window.JJSCREENS`). `src/main.jsx` provides the React globals, loads the kit in
-dependency order, fetches places and counts, adapts the API payload to the kit's
-place shape, then mounts the app.
