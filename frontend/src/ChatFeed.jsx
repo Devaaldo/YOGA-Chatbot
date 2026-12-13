@@ -133,7 +133,6 @@ export default function ChatFeed({
                       onClick={() => onSend(e)}
                     >
                       <span>{e}</span>
-                      <span aria-hidden="true">&rarr;</span>
                     </motion.button>
                   ))}
                 </div>

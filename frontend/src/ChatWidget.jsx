@@ -4,6 +4,7 @@ import ChatFeed from './ChatFeed.jsx'
 import { priceLabel, rupiah } from './copy.js'
 import { Magnetic } from './InteractiveMotion.jsx'
 import { EASE, SPRING } from './motion.js'
+import { KawungMark } from './Scenes.jsx'
 
 export default function ChatWidget({
   open,
@@ -53,10 +54,10 @@ export default function ChatWidget({
             onClick={onOpen}
             aria-label={t.chat.launcher}
           >
-            <span className={`fab-status is-${server}`} aria-hidden="true" />
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <span className="fab-mark">
+              <KawungMark size={40} ground="#d9961a" petal="#5a3214" eye="#d9961a" />
+              <span className={`fab-status is-${server}`} aria-hidden="true" />
+            </span>
             <span>{t.chat.launcher}</span>
             {messages.length > 0 && <span className="fab-count">{messages.length}</span>}
           </motion.button>
@@ -72,6 +73,7 @@ export default function ChatWidget({
           transition={SPRING}
         >
           <header className="chat-dock-head">
+            <KawungMark size={30} ground="#fffdf7" />
             <div className="chat-dock-title">
               <span className="chat-dock-name">YOGA</span>
               <span className="chat-dock-state">
@@ -123,7 +125,7 @@ export default function ChatWidget({
                 </dl>
                 <div className="dock-detail-links">
                   <button type="button" className="dock-fullmap-cta" onClick={onOpenFullPage}>
-                    {t.chat.viewOnMap} &rarr;
+                    {t.chat.viewOnMap}
                   </button>
                   {selected.lat && selected.lng && (
                     <a

@@ -45,11 +45,12 @@ function terrainHeight(x, z) {
 
 function colorForElevation(h, z) {
   const c = new Color()
-  if (z > 3.45 && h < 0.06) return c.setHex(0x131b26)
-  if (h < 0.25) return c.setHex(0x1d3329).lerp(new Color(0x284737), h / 0.25)
-  if (h < 0.85) return c.setHex(0x284737).lerp(new Color(0x4a6457), (h - 0.25) / 0.6)
-  if (h < 1.45) return c.setHex(0x4a6457).lerp(new Color(0x6d756f), (h - 0.85) / 0.6)
-  return c.setHex(0x6d756f).lerp(new Color(0xdad3c7), Math.min(1, (h - 1.45) / 0.75))
+  // Terraced earth tones (sawah to volcanic ash) matching the sogan palette.
+  if (z > 3.45 && h < 0.06) return c.setHex(0x9fb6ca)
+  if (h < 0.25) return c.setHex(0xc9b88e).lerp(new Color(0xc9a77c), h / 0.25)
+  if (h < 0.85) return c.setHex(0xc9a77c).lerp(new Color(0xa57a4a), (h - 0.25) / 0.6)
+  if (h < 1.45) return c.setHex(0xa57a4a).lerp(new Color(0x6b4424), (h - 0.85) / 0.6)
+  return c.setHex(0x6b4424).lerp(new Color(0xd8cbb5), Math.min(1, (h - 1.45) / 0.75))
 }
 
 const AXIS_POINTS = [
@@ -90,10 +91,10 @@ export default function JogjaRelief3D({ title, scrollProgress }) {
     camera.position.set(0, 5.2, 8.8)
     camera.lookAt(0, 0.35, 0)
 
-    const ambient = new AmbientLight(0xdcd8ce, 0.85)
-    const sun = new DirectionalLight(0xfffcf5, 1.55)
+    const ambient = new AmbientLight(0xfff1dc, 0.9)
+    const sun = new DirectionalLight(0xfffcf5, 1.5)
     sun.position.set(5, 8, 4)
-    const rim = new DirectionalLight(0x557566, 0.65)
+    const rim = new DirectionalLight(0x9a7046, 0.55)
     rim.position.set(-6, 4, -5)
     scene.add(ambient, sun, rim)
 
@@ -130,10 +131,10 @@ export default function JogjaRelief3D({ title, scrollProgress }) {
     pivot.add(reliefMesh)
 
     const wireMat = new MeshBasicMaterial({
-      color: 0xdcd6ca,
+      color: 0x5a3214,
       wireframe: true,
       transparent: true,
-      opacity: 0.08,
+      opacity: 0.07,
     })
     const wireMesh = new Mesh(planeGeo, wireMat)
     wireMesh.position.y = 0.006
@@ -142,14 +143,14 @@ export default function JogjaRelief3D({ title, scrollProgress }) {
     const axisVectors = AXIS_POINTS.map((p) => new Vector3(p.x, terrainHeight(p.x, p.z) + 0.16, p.z))
     const curve = new CatmullRomCurve3(axisVectors)
     const tubeGeo = new TubeGeometry(curve, 64, 0.028, 8, false)
-    const tubeMat = new MeshBasicMaterial({ color: 0xede9df })
+    const tubeMat = new MeshBasicMaterial({ color: 0x26336e })
     const tubeMesh = new Mesh(tubeGeo, tubeMat)
     pivot.add(tubeMesh)
 
     const pinGeo = new SphereGeometry(0.08, 12, 12)
-    const pinMat = new MeshBasicMaterial({ color: 0xf3efe6 })
+    const pinMat = new MeshBasicMaterial({ color: 0xd9961a })
     const stemGeo = new CylinderGeometry(0.014, 0.014, 0.16, 6)
-    const stemMat = new MeshBasicMaterial({ color: 0xb5b0a5 })
+    const stemMat = new MeshBasicMaterial({ color: 0x5a3214 })
 
     axisVectors.forEach((v) => {
       const head = new Mesh(pinGeo, pinMat)
@@ -285,8 +286,8 @@ export default function JogjaRelief3D({ title, scrollProgress }) {
     return (
       <div className="relief-fallback" aria-label={title}>
         <svg viewBox="0 0 240 120" aria-hidden="true">
-          <path d="M12 94 Q68 82 96 42 T146 68 T228 96" fill="none" stroke="rgb(237 233 223 / 0.65)" strokeWidth="2" />
-          <line x1="120" y1="22" x2="120" y2="104" stroke="#ede9df" strokeWidth="2" strokeDasharray="4 4" />
+          <path d="M12 94 Q68 82 96 42 T146 68 T228 96" fill="none" stroke="#9a7046" strokeWidth="2" />
+          <line x1="120" y1="22" x2="120" y2="104" stroke="#26336e" strokeWidth="2" strokeDasharray="4 4" />
         </svg>
       </div>
     )

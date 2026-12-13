@@ -68,7 +68,7 @@ export default function DiyMap({ pts, results, selectedId, total, onSelect, t })
     dotsLayerRef.current = L.layerGroup().addTo(map)
 
     L.polyline(AXIS, {
-      color: '#22357a',
+      color: '#26336e',
       weight: 2.5,
       opacity: 0.78,
       dashArray: '7 6',
@@ -77,7 +77,7 @@ export default function DiyMap({ pts, results, selectedId, total, onSelect, t })
     LANDMARKS.forEach((lm) => {
       L.circleMarker(lm.at, {
         radius: 4,
-        fillColor: '#22357a',
+        fillColor: '#26336e',
         fillOpacity: 0.9,
         color: '#ffffff',
         weight: 1.5,
@@ -129,7 +129,7 @@ export default function DiyMap({ pts, results, selectedId, total, onSelect, t })
       L.circleMarker([lat, lng], {
         renderer,
         radius: 2.6,
-        fillColor: '#22357a',
+        fillColor: '#26336e',
         fillOpacity: 0.36,
         stroke: false,
         interactive: false,

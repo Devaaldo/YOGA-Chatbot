@@ -1,52 +1,54 @@
 # YOGA web: design
 
-**Job of the site:** combine an editorial Yogyakarta showcase (ZUBOX 5-section atmospheric rhythm + Pomaii quick-search & destination strip) with live access to **YOGA Chatbot** through **both** a floating bottom-right widget and an interactive `#/chat` cartographic workspace.
+**Job of the site:** an editorial Yogyakarta showcase with live access to **YOGA Chatbot** through a floating bottom-right widget and the `#/chat` map workspace.
 
-## Page Flow & Mood Shifts
+**Direction: "Jawa modern" (A) with the chat patterns of "chat-first minimal" (B).** Warm and light, showcase first. Dial: ENERGY 2 / RHYTHM 3 / MOTION 2.
 
-1. **Hero (`#hero`):** Full-viewport twilight Sumbu Filosofi panorama (`hero-jogja.webp`) with scroll parallax, centered `Plus Jakarta Sans` light display headline, split lead + CTA, and a floating white horizontal pill search bar submitting directly into `#/chat`.
-2. **Popular Destinations & Categories (`#populer`):** Crisp light `#F7F9FC` section rendering 4 diverse top-reviewed DIY places from `/api/places?limit=160&sort=rating` in `3:4` portrait cards (clicking a card opens `#/chat` with `PlaceSheet` and the map focused there) plus 6 real category quick-filter chips opening the floating chat widget.
-3. **About / Philosophical Axis (`#about`):** Atmospheric misty Menoreh backdrop (`kulon-progo.webp`), asymmetric 2-column split linking directly to the 2,559-point map.
-4. **Five Regencies (`#kabupaten`):** Deep forest matte (`#121A0E`) 3-slot interactive strip (`01` Sleman through `05` Kulon Progo). Active card expands in ocean teal (`#0B5872`) with circular vignette, real `/api/meta` count, and ask action.
-5. **Destination Highlights (`#sorotan`):** Sunlit coastal backdrop (`gunungkidul.webp`) with floating white editorial card and overlapping square thumbnail across all five DIY regencies.
-6. **Trip Builder Search & Editorial Slate Footer (`#search`, `<footer>`):** High-key `#F7F9FC` section anchored by `search-jogja.webp` on the right and a 4-row query builder on the left, transitioning into a 4-zone dark-slate (`#131b26`) editorial footer (`src/Footer.jsx`): split destination CTA + 2x2 real catalogue metrics grid (`2.559` places, `5` regencies, `12` NLU intents, `2` languages), 4-column interactive sitemap with live Yogyakarta WIB clock and backend health indicator, oversized architectural `Yogyakarta` serif wordmark, and attributed utility bar clear of the bottom-right launcher.
+## Page flow
 
-## Dual Chatbot Surfaces (Shared State)
+1. **Hero (`#hero`):** copy left (eyebrow, `Jelajahi` / italic `Jogja`, lead), a large ask box (free text, plus region / type / budget pickers that feed `buildTripQuery`), and `Mulai bertanya`. Right: the hero painting inside a 3D *gapura* (arched gate) with two receding rings, turned a few degrees by the pointer.
+2. **Popular (`#populer`):** a kawung band opens the section. 3D coverflow of the 4 most-reviewed places; the front card (or `Lihat di peta`) opens the place on the map, side cards come to the front. Category chips below.
+3. **Sumbu Filosofi (`#about`):** copy left, the Three.js relief right in a krem card, recoloured to terraced earth tones with an indigo axis and kunyit pins. Drag to orbit, scroll-scrubbed axis bar.
+4. **Five regencies (`#kabupaten`):** the one dark section (sogan-dark). Tabs `01..05`, an arched painting with a 3D turn, about text, real count from `/api/meta`, ask button.
+5. **Highlights (`#sorotan`):** a stacked 3D card deck (current painting in front, next two behind), story copy, tabs and prev/next.
+6. **Trip builder (`#search`):** a ticket with a perforated stub; the stub previews the exact question `buildTripQuery` will send.
+7. **Footer:** kawung band, CTA, catalogue stats, sitemap, WIB clock, server status, italic `Yogyakarta` wordmark.
 
-- **Floating Bottom-Right Widget (`src/ChatWidget.jsx`):** Always reachable on the landing page with live server indicator, ranked `kunyit` results, inline place details, and one-click jump to `Peta & Layar Penuh`.
-- **Dedicated Map + Chat Workspace (`src/ChatPage.jsx`, `#/chat`):**
-  - Dark `#1B2432` top bar with `<- Beranda`, live server badge, `Obrolan baru`, and language switch.
-  - Pale-ice `#F7F9FC` conversation pane with an editorial welcome card (4 prompt cards + 5 regency pills) and elevated white ranked result cards with regency artwork thumbnails.
-  - **Interactive Leaflet Map (`src/DiyMap.jsx`):** OpenStreetMap standard tiles (muted cool tone), 2,559-point Canvas layer, dashed Sumbu Filosofi polyline (`Merapi -> Tugu -> Kraton -> Panggung Krapyak -> Parangkusumo`), numbered `--kunyit` `1..6` markers with smooth camera framing, top floating status pill + reset button, and an editorial `PlaceSheet` card with a painterly artwork banner.
-  - On mobile (`< 960px`), an `Obrolan | Peta` switcher switches cleanly between full-height conversation and full-height interactive Leaflet map.
+## Chat surfaces
 
-## Color & Typography
+- **Widget:** sogan header with the kawung mark, ranked results as one bordered list (rank 1 in kunyit, selected in nila), inline detail.
+- **`#/chat`:** sogan top bar, gading conversation pane, Leaflet map with sepia-warmed tiles, rounded-square kunyit pins (selected: nila), place sheet with an arched banner. Below 960px, a segmented `Obrolan | Peta` switch.
+
+## Colour
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| kapur | `#f1f3f2` | chat widget surface |
-| ice | `#f7f9fc` | popular, search, chatpage & footer ground |
-| forest-dark | `#121a0e` | regency showcase background |
-| teal-active | `#0b5872` | elevated active regency card |
-| navy-cta | `#1b2432` | search submits, chatpage header & chat launcher |
-| nila | `#22357a` | brand, user bubbles, map dots & links |
-| tinta | `#172038` | primary dark text |
-| andesit | `#5f6676` | secondary text |
-| kunyit | `#e2a11b` | strictly reserved for ranked answers and map markers |
-| atlas | `#e6e9f1` | map fallback surface |
+| gading | `#faf4e8` | page ground |
+| kertas | `#fffdf7` | raised surfaces |
+| krem | `#f1e4cc` | relief card, footer, secondary surface |
+| sogan | `#5a3214` | primary: brand, headings, main buttons |
+| sogan-dark | `#3b2210` | the regencies section |
+| tinta | `#2a1a0c` | text |
+| tanah | `#6e5a48` | secondary text (5.9:1 on gading) |
+| nila | `#26336e` | italic accents, user bubbles, map axis, selected state |
+| kunyit | `#d9961a` | the "ask YOGA" action colour and rank 1 |
+| galat | `#8e2a1c` | errors only |
 
-- **Plus Jakarta Sans** (`300;400;500;600;700`) for display headlines, navigation, and editorial copy.
-- **Young Serif** for destination card names, ranked list titles, and `PlaceSheet` headers.
-- Sentence case everywhere. No uppercase eyebrows, no emojis, no fake metrics or testimonials.
+Why: sogan, nila and kunyit are the classic batik dye family of Yogyakarta, so the palette belongs to the place rather than to a template.
+
+## Type
+
+- **Fraunces** (display, 400 to 700, italic for place emphasis): a soft, high-contrast serif that reads like hand-set print.
+- **Manrope** (UI and body, 400 to 800): open apertures that stay legible at 13px in Indonesian text.
+
+## Identity motif
+
+The kawung (four-petal batik) pattern: the brand mark (`KawungMark` in `src/Scenes.jsx`, a proposed mark until a real logo exists) and the bands above Popular and the footer. Arches (gapura) frame every painting.
 
 ## Illustrations
 
-Seven custom painterly digital landscape illustrations stored as optimized WebP assets in `public/art/` (< 105 KB each):
-`hero-jogja.webp` (1920x1072), `sleman.webp`, `kota-yogyakarta.webp`, `bantul.webp`, `gunungkidul.webp`, `kulon-progo.webp`, and `search-jogja.webp` (all 1200x670).
+Seven painterly WebP landscapes in `public/art/`, unchanged.
 
 ## Motion
 
-Choreographed via `motion` (`src/motion.js`, `src/InteractiveMotion.jsx`, and `<MotionConfig reducedMotion="user">` in `App.jsx`) paired with a lazy-loaded Three.js WebGL 3D scene (`src/JogjaRelief3D.jsx`), with GPU-only transforms, pointer-type guards (mouse only), off-screen WebGL pausing (`IntersectionObserver`), and zero unprompted endless loops:
-- **Interactive 3D & WebGL:** Drag-to-orbit + scroll-driven matte cartographic 3D Yogyakarta topographic diorama (`Merapi` to `Parangkusumo`) with warm volcanic-forest vertex colors and an ivory Sumbu Filosofi 3D line in `AboutSection`, true CSS `preserve-3d` depth cards (`translateZ` foreground text + cursor tilt + subtle glare) in `PopularSection`, angled 3D coverflow stage perspective in `Regions`, 3D `rotateY` card-thumb turns in `HighlightsSection`, and 3D `rotateX` perspective unfold on the oversized matte `Footer` wordmark.
-- **Chatbot Typing & Reveal:** Adaptive `360 ms` minimum response beat (`0 ms` added if API latency >= `360 ms`), transient 3-dot typing wave while pending, fast word-by-word reply reveal (`~18 ms/word`, max `380 ms`), and staggered destination cards (`ResultList`). Skipped automatically under `prefers-reduced-motion`.
-- **Scroll-linked & Gestures:** `TopNav` reading progress hairline + glide scroll-spy `layoutId`, scroll parallax across `Hero`, `AboutSection`, `HighlightsSection`, `SearchSection`, and `Footer`, scroll-scrubbed `Sumbu Filosofi` progress bar inside the relief card, `Magnetic` spring CTAs (arrows reserved for carousel directions, back-to-top, and `Buka Peta & Chat` primary CTA), floating `HoverPreview` regency artwork in `Footer`, horizontal `drag="x"` in `Regions` and `HighlightsSection`, spring `ChatWidget` dock & `PlaceSheet`, `layoutId` mobile tabs, footer `CountUp`, and CSS `pinPop` map markers.
+`motion` with `<MotionConfig reducedMotion="user">`: hero word reveal, pointer-turned gapura, coverflow and deck transitions, drag to swipe (regions, highlights, coverflow), relief orbit, footer wordmark rotateX, adaptive chat typing reveal. Everything is skipped under `prefers-reduced-motion`. No endless loops apart from the typing dots while a reply is pending.
