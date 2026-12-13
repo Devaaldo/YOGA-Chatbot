@@ -1,0 +1,31 @@
+{
+  "trained_on": "2026-11-28",
+  "input_dataset": "data/raw/intents_semantic.json",
+  "sklearn_version": "1.4.2",
+  "numpy_version": "1.26.4",
+  "classes": [
+    "cari_by_harga",
+    "cari_by_rating",
+    "cari_by_type",
+    "goodbye",
+    "greeting",
+    "info_detail",
+    "info_lokasi",
+    "malam",
+    "pagi",
+    "rekomendasi_wisata",
+    "siang",
+    "sore"
+  ],
+  "n_classes": 12,
+  "train_samples_pre_aug": 1993,
+  "train_samples_post_aug": 7759,
+  "test_samples": 499,
+  "test_accuracy": 0.9138,
+  "test_macro_f1": 0.8591,
+  "cv_accuracy_mean": 0.9246,
+  "cv_accuracy_std": 0.0162,
+  "cv_macro_f1_mean": 0.8789,
+  "cv_macro_f1_std": 0.0224,
+  "random_state": 42
+}
