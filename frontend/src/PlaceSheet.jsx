@@ -54,13 +54,13 @@ export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
         <button ref={closeRef} type="button" className="sheet-close" onClick={onClose} aria-label={d.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
+      </div>
+
+      <div className="sheet-body">
         <div className="sheet-banner-title">
           <h2 id="sheet-title">{place.name}</h2>
           <p className="sheet-kind">{t.placeIn(place.tag, place.regency)}</p>
         </div>
-      </div>
-
-      <div className="sheet-body">
         <p className="sheet-desc">{place.description || d.noDescription}</p>
         <dl className="sheet-facts">
           {rows.map(([k, v]) => (
@@ -74,7 +74,7 @@ export default function PlaceSheet({ place, lang = 'id', t, onClose }) {
             target="_blank"
             rel="noreferrer"
           >
-            {d.maps} &rarr;
+            {d.maps}
           </a>
         ) : null}
       </div>

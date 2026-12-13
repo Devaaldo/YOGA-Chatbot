@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
 import { EASE, SPRING } from './motion.js'
+import { KawungMark } from './Scenes.jsx'
 
 const NAV_IDS = ['hero', 'populer', 'about', 'kabupaten', 'sorotan']
 
@@ -78,7 +79,11 @@ export default function TopNav({ t, onToggleLang, onOpenChatPage, onScrollTo }) 
               jump('hero')
             }}
           >
-            YOGA
+            <KawungMark size={34} />
+            <span className="topnav-brand-text">
+              <span className="topnav-brand-name">YOGA</span>
+              <span className="topnav-brand-tag">{t.tagline}</span>
+            </span>
           </a>
           <nav className="topnav-links" aria-label={t.nav.discover}>
             {navItems.map((item) => {

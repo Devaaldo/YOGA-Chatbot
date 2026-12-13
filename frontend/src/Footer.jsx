@@ -3,7 +3,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { REGENCIES } from './copy.js'
 import { HoverPreview, Magnetic } from './InteractiveMotion.jsx'
 import { CountUp, EASE, VIEWPORT } from './motion.js'
-import { ART_PATHS } from './Scenes.jsx'
+import { ART_PATHS, KawungBand, KawungMark } from './Scenes.jsx'
 
 function formatWibTime(locale) {
   try {
@@ -90,7 +90,8 @@ export default function Footer({
 
   return (
     <footer ref={footRef} className="foot">
-      <div className="foot-shell">
+      <KawungBand height={28} />
+      <div className="foot-shell wrap">
         <div className="foot-top">
           <motion.div
             className="foot-cta"
@@ -103,14 +104,11 @@ export default function Footer({
             <p className="foot-cta-lead">{t.footer.ctaLead(total)}</p>
             <div className="foot-cta-actions">
               <Magnetic strength={0.2}>
-                <button type="button" className="foot-btn-primary" onClick={onOpenChatPage}>
-                  <span>{t.footer.ctaMap}</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
+                <button type="button" className="btn btn-sogan" onClick={onOpenChatPage}>
+                  {t.footer.ctaMap}
                 </button>
               </Magnetic>
-              <button type="button" className="foot-btn-ghost" onClick={onStartChat}>
+              <button type="button" className="btn btn-outline" onClick={onStartChat}>
                 {t.footer.ctaQuick}
               </button>
             </div>
@@ -138,6 +136,7 @@ export default function Footer({
         <div className="foot-grid">
           <div className="foot-brand-col">
             <div className="foot-brand-head">
+              <KawungMark size={40} />
               <span className="foot-brand">YOGA</span>
               <span className="foot-tagline">{t.tagline}</span>
             </div>

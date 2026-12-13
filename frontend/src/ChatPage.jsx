@@ -4,6 +4,7 @@ import ChatFeed from './ChatFeed.jsx'
 import DiyMap from './DiyMap.jsx'
 import PlaceSheet from './PlaceSheet.jsx'
 import { EASE, SPRING } from './motion.js'
+import { KawungMark } from './Scenes.jsx'
 
 export default function ChatPage({
   t,
@@ -57,7 +58,10 @@ export default function ChatPage({
           <button type="button" className="back-home" onClick={onBackHome} aria-label={t.nav.homeLabel}>
             &larr; {t.chat.backHome}
           </button>
-          <span className="chatpage-brand">YOGA</span>
+          <span className="chatpage-brand">
+            <KawungMark size={30} ground="#fffdf7" />
+            YOGA
+          </span>
           <span className="chatpage-status">
             <span className={`fab-status is-${server}`} aria-hidden="true" />
             <span>{ready ? t.chat.ready(total) : t.server[server]}</span>

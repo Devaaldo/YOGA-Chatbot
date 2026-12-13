@@ -1,8 +1,9 @@
-import { motion } from 'motion/react'
-import { fmtDec, priceLabel } from './copy.js'
-import { Magnetic, TiltCard } from './InteractiveMotion.jsx'
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { priceLabel } from './copy.js'
+import { Magnetic } from './InteractiveMotion.jsx'
 import { EASE, SPRING, VIEWPORT } from './motion.js'
-import { ART_PATHS } from './Scenes.jsx'
+import { ART_PATHS, KawungBand } from './Scenes.jsx'
 
 function CategoryIcon({ id }) {
   switch (id) {
@@ -56,107 +57,150 @@ function CategoryIcon({ id }) {
 
 export default function PopularSection({ t, lang, server, places, onSelectPopular, onAskCategory, onOpenChatPage }) {
   const locale = lang === 'id' ? 'id-ID' : 'en-US'
+  const reduced = useReducedMotion()
+  const [active, setActive] = useState(1)
+  const count = places.length
+  const current = count ? Math.min(active, count - 1) : 0
+  const focus = places[current]
+
+  const prev = () => setActive((i) => (Math.min(i, count - 1) - 1 + count) % count)
+  const next = () => setActive((i) => (Math.min(i, count - 1) + 1) % count)
 
   return (
     <section id="populer" className="pop-sec" aria-labelledby="pop-title">
-      <div className="pop-inner">
+      <KawungBand height={56} />
+      <div className="wrap pop-inner">
         <motion.div
-          className="pop-head"
+          className="sec-head"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT}
           transition={{ duration: 0.55, ease: EASE }}
         >
-          <div>
-            <h2 id="pop-title">{t.popular.title}</h2>
-            <p className="pop-lead">{t.popular.lead}</p>
+          <div className="sec-head-copy">
+            <p className="sec-kicker">{t.popular.kicker}</p>
+            <h2 id="pop-title" className="sec-title">{t.popular.title}</h2>
+            <p className="sec-lead">{t.popular.lead}</p>
           </div>
-          <Magnetic strength={0.2}>
-            <motion.button
-              type="button"
-              className="link-cta dark"
-              whileHover={{ x: 2 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={onOpenChatPage}
-            >
+          <div className="sec-head-actions">
+            <button type="button" className="text-link" onClick={onOpenChatPage}>
               {t.popular.viewAll}
-            </motion.button>
-          </Magnetic>
+            </button>
+            {count > 1 && (
+              <div className="arrow-pair">
+                <button type="button" className="arrow-btn" onClick={prev} aria-label={t.popular.prev}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+                </button>
+                <button type="button" className="arrow-btn is-solid" onClick={next} aria-label={t.popular.next}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+              </div>
+            )}
+          </div>
         </motion.div>
 
-        {places.length === 0 ? (
+        {count === 0 ? (
           <p className="pop-status" role="status">{t.server[server]}</p>
         ) : (
-          <div className="pop-grid">
-            {places.map((p, idx) => (
-              <TiltCard
-                as="button"
-                key={p.id}
-                type="button"
-                className="pop-card"
-                maxTilt={7}
-                initial={{ opacity: 0, y: 28, scale: 0.97 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={VIEWPORT}
-                transition={{ duration: 0.52, delay: idx * 0.08, ease: EASE }}
-                whileHover={{ y: -6, transition: SPRING }}
-                whileTap={{ scale: 0.99 }}
-                onClick={() => onSelectPopular(p)}
-              >
-                <span className="pop-card-media">
-                  <img
-                    src={ART_PATHS[p.regency] || ART_PATHS.hero}
-                    alt={p.name}
-                    width="1200"
-                    height="670"
-                    loading="lazy"
-                    decoding="async"
-                    className="pop-card-img"
-                  />
+          <>
+            <motion.div
+              className="coverflow drag-grab"
+              drag={reduced ? false : 'x'}
+              dragDirectionLock
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.12}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -55) next()
+                else if (info.offset.x > 55) prev()
+              }}
+            >
+              <div className="coverflow-axis">
+                {places.map((p, idx) => {
+                  const offset = idx - current
+                  const dist = Math.abs(offset)
+                  const isActive = offset === 0
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`cf-card${isActive ? ' is-active' : ''}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      aria-label={isActive ? `${p.name}, ${t.popular.openOnMap}` : p.name}
+                      style={{
+                        transform: `translateX(calc(var(--cf-step) * ${offset})) translateZ(${-dist * 170}px) rotateY(${-offset * 32}deg)`,
+                        zIndex: 10 - dist,
+                        opacity: dist > 2 ? 0 : 1,
+                      }}
+                      onClick={() => (isActive ? onSelectPopular(p) : setActive(idx))}
+                    >
+                      <img
+                        src={ART_PATHS[p.regency] || ART_PATHS.hero}
+                        alt=""
+                        width="1200"
+                        height="670"
+                        loading="lazy"
+                        decoding="async"
+                        className="cf-img"
+                      />
+                      <span className="cf-title">
+                        <span className="cf-rank">{String(idx + 1).padStart(2, '0')}</span>
+                        <span className="cf-name">{p.name}</span>
+                      </span>
+                      <span className="cf-kind">{t.placeIn(p.tag, p.regency)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </motion.div>
+
+            {focus && (
+              <div className="cf-detail" aria-live="polite">
+                <span className="cf-detail-name">{focus.name}</span>
+                <span className="cf-detail-fact">{priceLabel(focus, t)}</span>
+                <span className="cf-detail-fact is-soft">
+                  {focus.hasRating ? t.ratingOf(focus.rating, focus.votes || 0) : t.noRating}
                 </span>
-                <span className="pop-rating">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9L12 3Z" />
-                  </svg>
-                  <span>{fmtDec(p.rating, locale)}</span>
-                </span>
-                <span className="pop-card-foot">
-                  <span className="pop-meta">
-                    <span className="pop-name">{p.name}</span>
-                    <span className="pop-loc">{p.tag} &middot; {p.regency}</span>
-                  </span>
-                  <span className="pop-price">{priceLabel(p, t)}</span>
-                </span>
-              </TiltCard>
-            ))}
-          </div>
+                <Magnetic strength={0.18}>
+                  <motion.button
+                    type="button"
+                    className="btn btn-nila"
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => onSelectPopular(focus)}
+                  >
+                    {t.popular.openOnMap}
+                  </motion.button>
+                </Magnetic>
+              </div>
+            )}
+          </>
         )}
 
-        <ul className="cat-strip" aria-label={t.search.categoryLabel}>
-          {t.popular.categories.map((cat, idx) => (
-            <motion.li
-              key={cat.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT}
-              transition={{ duration: 0.42, delay: 0.18 + idx * 0.045, ease: EASE }}
-            >
-              <motion.button
-                type="button"
-                className="cat-chip"
-                whileHover={{ y: -3, scale: 1.03 }}
-                whileTap={{ scale: 0.95 }}
-                transition={SPRING}
-                onClick={() => onAskCategory(cat.query)}
+        <div className="cat-row">
+          <span className="cat-row-label" id="cat-label">{t.popular.askByCategory}</span>
+          <ul className="cat-strip" aria-labelledby="cat-label">
+            {t.popular.categories.map((cat, idx) => (
+              <motion.li
+                key={cat.id}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT}
+                transition={{ duration: 0.4, delay: 0.1 + idx * 0.04, ease: EASE }}
               >
-                <span className="cat-icon">
-                  <CategoryIcon id={cat.id} />
-                </span>
-                <span>{cat.label}</span>
-              </motion.button>
-            </motion.li>
-          ))}
-        </ul>
+                <motion.button
+                  type="button"
+                  className="cat-chip"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING}
+                  onClick={() => onAskCategory(cat.query)}
+                >
+                  <span className="cat-icon"><CategoryIcon id={cat.id} /></span>
+                  <span>{cat.label}</span>
+                </motion.button>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )
