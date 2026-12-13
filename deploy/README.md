@@ -9,9 +9,15 @@ Netlify site has `VITE_API_URL=https://devaaldo-yoga-chatbot.hf.space`. That
 Space is private, so unauthenticated requests get 404 and the site runs in
 sample mode (it says so in the footer and in the chat).
 
-Pick one of the two paths below, then redeploy the frontend.
+Pick one of the two paths below, then redeploy the frontend. Before and after,
+run `notebooks/02_deploy_check.ipynb`: offline it checks the artifacts, golden
+conversations and API; with `YOGA_API_URL` set it checks the live service and
+its CORS header.
 
-## Option A — Hugging Face Space (Docker)
+**Recommended: Option B (Render).** Docker and Gradio Spaces on CPU now need a
+paid Hugging Face plan for personal accounts, so Option A only works on PRO.
+
+## Option A — Hugging Face Space (Docker, paid plan)
 
 The Dockerfile already listens on 7860, which is what the Docker SDK expects.
 The image excludes `experiments/`, `frontend/`, `notebooks/` and `tests/`.
@@ -41,7 +47,7 @@ app_port: 7860
 ---
 ```
 
-## Option B — Render
+## Option B — Render (recommended, free)
 
 `render.yaml` is a blueprint for a free web service:
 
@@ -53,6 +59,10 @@ app_port: 7860
 
 The free plan sleeps after inactivity; the first request after a pause takes
 30–50 seconds.
+
+The model files are in Git LFS. If the build log or the first request shows
+`UnpicklingError: invalid load key 'v'`, the service received LFS pointer files
+instead of the models; `/api/health` will not come up until that is fixed.
 
 ## Verifying a deployment
 

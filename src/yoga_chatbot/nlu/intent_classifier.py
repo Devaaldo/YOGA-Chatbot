@@ -53,7 +53,7 @@ class HybridIntentClassifier:
         Directory containing all ``.pkl`` / ``.pickle`` model artifacts.
     greeting_confidence_threshold:
         Minimum ``predict_proba`` score for the binary greeting detector to
-        classify a text as a greeting (default 0.7).
+        classify a text as a greeting (default 0.85).
     word_count_threshold:
         Texts with more tokens than this skip the greeting detector entirely
         (default 3).
@@ -67,7 +67,7 @@ class HybridIntentClassifier:
     def __init__(
         self,
         model_dir: Path,
-        greeting_confidence_threshold: float = 0.7,
+        greeting_confidence_threshold: float = 0.85,
         word_count_threshold: int = 3,
         intent_confidence_threshold: float = 0.15,
     ) -> None:
@@ -104,11 +104,20 @@ class HybridIntentClassifier:
 
         # Stage 1: binary greeting detection
         greeting_vec = self._tfidf_greeting.transform([preprocessed_text])
+        # An all-zero vector (no known token) scores as the detector's
+        # intercept, which leans "greeting"; let the main stage's OOV guard
+        # turn gibberish into fallback instead.
+        if greeting_vec.nnz == 0:
+            return self._predict_main(preprocessed_text)
         greeting_proba = self._greeting_detector.predict_proba(greeting_vec)[0]
         greeting_confidence = float(np.max(greeting_proba))
+        # scripts/train.py fits the detector on 0/1 targets (1 = greeting); the
+        # old string comparison against "greeting" never matched, so this stage
+        # was dead code. Accept both encodings.
+        top_class = self._greeting_detector.classes_[np.argmax(greeting_proba)]
         is_greeting = (
             greeting_confidence >= self._greeting_confidence_threshold
-            and self._greeting_detector.classes_[np.argmax(greeting_proba)] == "greeting"
+            and top_class in (1, "greeting")
         )
 
         if is_greeting:

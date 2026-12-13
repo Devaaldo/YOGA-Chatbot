@@ -14,7 +14,7 @@ POIs in the source data, and the intent model is a two-stage linear SVM
 | NLU core | `src/yoga_chatbot/` | preprocessing, entity extraction, greeting gate, intent SVM, knowledge base, action routing |
 | Telegram bot | `src/yoga_chatbot/bot/` | `python-telegram-bot` front-end |
 | Web API | `api/server.py` | FastAPI service exposing the model and catalogue over HTTP |
-| Web frontend | `frontend/` | React + Vite site (YOGA) |
+| Web frontend | `frontend/` | React + Vite chat screen with a map of the catalogue |
 
 ## How a message is understood
 
@@ -105,15 +105,30 @@ covered in [`deploy/README.md`](deploy/README.md).
 Fields a place may not have (rating, ticket price, phone, website) are rendered
 as "not available" rather than filled with a placeholder.
 
+## Notebooks
+
+Two notebooks in `notebooks/`, run with the `.venv-notebooks` kernel:
+
+| Notebook | What it does | Writes |
+| --- | --- | --- |
+| `01_train_and_evaluate.ipynb` | data audit, 5-fold CV, trains a candidate, compares it with the shipped model end to end, threshold sweep, error list | `models/candidate/` only; replaces `models/` only with `PROMOTE = True` and a better score |
+| `02_deploy_check.ipynb` | LFS/pin checks, golden conversations, in-process API calls, Render/Netlify config, live check when `YOGA_API_URL` is set | nothing |
+
+Both call the functions in `scripts/train.py`, so notebook and CLI produce the
+same model.
+
 ## Retraining
 
-`scripts/train.py` is the canonical pipeline; the notebook is kept as the original
-exploration only.
+`scripts/train.py` is the canonical pipeline.
 
 ```bash
 PYTHONPATH=src python scripts/relabel_intents.py   # raw -> 12 semantic intents
 PYTHONPATH=src python scripts/train.py             # fit + save artifacts to models/
 ```
+
+Retraining with the current code scores 90.6–93.0% on the hold-out depending
+on the augmentation seed, below the shipped model (94.4% on the same split).
+Train into `models/candidate/` with notebook 01 and promote only if it wins.
 
 The script splits before augmenting, fits every vectorizer on the training split
 only, and applies the same location-placeholder + stemming transform used at
@@ -130,6 +145,8 @@ Figures from `models/metadata.json` (the shipped artifacts):
 | Training samples | 1,993 raw -> 7,759 augmented |
 | Held-out samples | 499 |
 | Intent classes | 12 |
+| End-to-end hold-out accuracy (greeting gate + SVM + fallback) | 93.19% |
+| 5-fold CV accuracy, current training code | 92.46% ± 1.62% |
 | Entity types | 78 kecamatan, 5 kabupaten/kota, 1 provinsi |
 
 ## Model history
@@ -174,9 +191,9 @@ CI runs the Python suite and the frontend production build on every push
 │   ├── processed/               # tourism_knowledge_base.json (runtime data)
 │   └── knowledge/               # kecamatan lookup
 ├── experiments/                 # earlier training tracks (SVM, LSTM, v3)
-├── frontend/                    # React + Vite app
+├── frontend/                    # React + Vite chat app (see frontend/DESIGN.md)
 ├── models/                      # fitted artifacts + metadata.json
-├── notebooks/                   # original training exploration
+├── notebooks/                   # 01 train + evaluate, 02 deploy check
 ├── scripts/                     # relabel, train, augment, place scraper
 ├── src/yoga_chatbot/
 │   ├── preprocessing/           # TextProcessor

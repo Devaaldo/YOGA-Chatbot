@@ -1,7 +1,8 @@
 # Experiments — model history
 
 The production chatbot in `src/` and `api/` uses **one** model: the 12-class
-semantic SVM trained by `notebooks/training_pipeline.ipynb`. This folder keeps
+semantic SVM trained by `scripts/train.py` (driven from
+`notebooks/01_train_and_evaluate.ipynb`). This folder keeps
 the earlier training tracks that produced the chatbot, so the notebooks and
 reported numbers stay with the repo instead of living in separate repositories.
 
@@ -13,6 +14,7 @@ Four stages, in order:
 | 2 | `model-comparison/` | Compared SVM, logistic regression and naive Bayes on the same data | notebook compares three models; the pickle found here is an MLP (see its README) |
 | 3 | `svm-88class/` | 88 intents, one per kecamatan: pattern acquisition, preprocessing, TF-IDF, SVM, binary greeting detector, hybrid evaluation | **97.33%** test accuracy, 0.974 macro F1 (450 test samples) |
 | 4 | `lstm-88class/` | Same 88 intents, Bidirectional LSTM on Word2Vec sequences | **96.35%** test accuracy (985 test samples) |
+| 5 | `legacy-12class/` | First notebook for the current 12-class semantic model, superseded by `scripts/train.py` | outputs kept as recorded; the shipped artifacts were not produced by it |
 
 ## Read the numbers with care
 

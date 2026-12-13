@@ -45,6 +45,18 @@ class TestCatalogue:
         assert sum(r["count"] for r in meta["regencies"]) == meta["total"]
         assert meta["total"] == len(server.ALL_PLACES)
 
+    def test_points_cover_the_catalogue_inside_diy(self, client: TestClient) -> None:
+        points = client.get("/api/points").json()["points"]
+        located = [m for m in server.ALL_PLACES if m["lat"] and m["lng"]]
+        assert len(points) == len(located) >= len(server.ALL_PLACES) - 1
+        # Rough DIY bounding box: a point outside it would land off the map.
+        assert all(-8.3 < lat < -7.4 and 109.9 < lng < 110.9 for _, lat, lng in points)
+
+    def test_itinerary_reply_has_one_line_per_day(self, client: TestClient) -> None:
+        reply = chat(client, "rencana 2 hari di sleman")["reply"]
+        # heading, day 1, day 2, ticket estimate
+        assert reply.count("\n") == 3 and "—" not in reply, reply
+
     def test_places_endpoint_returns_full_catalogue(self, client: TestClient) -> None:
         body = client.get("/api/places", params={"limit": 4000}).json()
         assert body["total"] == len(server.ALL_PLACES)
@@ -91,6 +103,12 @@ class TestSearchHonesty:
         assert body["places"] == []
         assert "Sleman" in body["reply"]
         assert "pantai" in body["reply"].lower()
+
+    @pytest.mark.parametrize("message", ["wisata di gunungkidul", "wisata di gunung kidul"])
+    def test_regency_name_is_not_a_place_type(self, client: TestClient, message: str) -> None:
+        # "gunungkidul" contains "gunung"; it used to answer with mountains only.
+        reply = chat(client, message)["reply"].lower()
+        assert not reply.startswith("rekomendasi gunung"), reply
 
     def test_kecamatan_beats_its_own_regency(self, client: TestClient) -> None:
         body = chat(client, "wisata di pakem sleman")
